@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Crea QR statici personalizzati con colori, forme, loghi e cornici. Tutto nel browser, senza registrazione. Scarica PNG, SVG o JPG.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>qroom · Crea il tuo QR</title>
+  <link rel="icon" href="web/mark.svg">
+  <link rel="stylesheet" href="web/style.css">
+  <script defer src="web/vendor/qrcode.js"></script>
+  <script defer src="web/vendor/jsQR.js"></script>
+  <script defer src="web/letters.js"></script>
+  <script defer src="web/core.js"></script>
+  <script defer src="web/render.js"></script>
+  <script defer src="web/icons.js"></script>
+  <script defer src="web/controls.js"></script>
+  <script defer src="web/files.js"></script>
+  <script defer src="web/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="web/mark.svg" alt="" width="34" height="34">qroom</div>
+      <nav aria-label="Progetto">
+        <button data-action="open" class="plain" title="Apri un progetto o uno stile" aria-label="Apri un progetto o uno stile"><i data-icon="folder"></i><span>Apri</span></button>
+        <button data-action="save" class="secondary" title="Salva progetto" aria-label="Salva progetto"><i data-icon="save"></i><span>Salva progetto</span></button>
+        <span class="divider"></span>
+        <button data-action="help" class="plain icon-btn" aria-label="Guida" title="Guida"><i data-icon="help"></i></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1>Crea il tuo QR</h1>
+      <div class="actions">
+        <button id="undo" data-action="undo" class="plain icon-btn" aria-label="Annulla" title="Annulla" disabled><i data-icon="undo"></i></button>
+        <button id="redo" data-action="redo" class="plain icon-btn" aria-label="Ripeti" title="Ripeti" disabled><i data-icon="redo"></i></button>
+        <span class="divider"></span>
+        <button data-action="reset" class="plain" title="Ricomincia" aria-label="Ricomincia"><i data-icon="reset"></i><span>Ricomincia</span></button>
+      </div>
+    </div>
+    <noscript>Attiva JavaScript nel browser per creare un QR. I tuoi dati restano sul dispositivo.</noscript>
+    <div class="workspace">
+      <section class="panel content" aria-label="Contenuto">
+        <h2>Contenuto</h2>
+        <div id="kinds" class="kinds" role="group" aria-label="Tipo di contenuto"></div>
+        <div id="fields" class="fields"></div>
+      </section>
+      <section class="panel design" aria-label="Personalizzazione">
+        <div class="row"><h2>Personalizza</h2><button class="plain accent" data-action="shuffle" title="Combina forme e colori casuali"><i data-icon="dice"></i>Sorprendimi</button></div>
+        <div id="tabs" role="group" aria-label="Strumenti di personalizzazione"></div>
+        <div id="tools"></div>
+      </section>
+      <aside class="panel preview" aria-label="Anteprima ed esportazione">
+        <div class="row"><h2>Anteprima</h2><button class="badge" data-action="info"><i data-icon="lock"></i>QR statico</button></div>
+        <div id="stage">
+          <button class="expand" data-action="zoom" title="Ingrandisci anteprima" aria-label="Ingrandisci anteprima"><i data-icon="expand"></i></button>
+          <img id="preview" alt="Anteprima del codice QR" draggable="false" hidden>
+          <div id="empty" role="status">Preparazione dell’anteprima…</div>
+        </div>
+        <div class="row status">
+          <span id="status" role="status" aria-live="polite"></span>
+          <button class="plain" data-action="data" id="dataBtn" disabled><i data-icon="eye"></i>Mostra dati</button>
+        </div>
+        <div id="warnings" hidden></div>
+        <div class="export">
+          <div><strong>Formato</strong><div id="formats" class="segment" role="group" aria-label="Formato"></div></div>
+          <label><strong>Dimensione</strong><select id="size" aria-label="Larghezza in pixel"></select></label>
+        </div>
+        <div class="download">
+          <button id="download" data-action="download" class="primary" disabled><i data-icon="download"></i>Scarica QR</button>
+          <button id="copy" data-action="copy" class="secondary" title="Copia immagine PNG" aria-label="Copia immagine PNG" disabled><i data-icon="copy"></i></button>
+        </div>
+        <p class="privacy"><i data-icon="shield"></i>Generato sul tuo dispositivo</p>
+      </aside>
+    </div>
+  </main>
+  <input type="file" id="import" accept=".json,application/json" hidden>
+  <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
+  <dialog id="dialog" aria-labelledby="modalTitle">
+    <div class="row"><h2 id="modalTitle"></h2><button class="plain icon-btn" data-action="close" aria-label="Chiudi"><i data-icon="x"></i></button></div>
+    <div id="modal"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# File esportati localmente e impostazioni dell'editor
+qroom-*.json
+qroom-*.png
+qroom-*.jpg
+qroom-*.svg
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
