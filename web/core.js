@@ -37,7 +37,7 @@
   const choices = {
     shape:['square','round','dots','fluid','horizontal','vertical'],
     eye:['square','soft','round','circle','leaf','petal','bubble','camera','screen'],
-    core:['square','soft','round','circle','leaf','petal','receiver','lens','handset',
+    core:['square','soft','round','circle','leaf','petal','receiver','lens',
       'letterF','plane','play','note','inMark','cross','waves','pad','pin','loop'],
     gradient:['solid','linear','radial'], ecc:['L','M','Q','H'],
     logo:['none','custom','heart','star','wifi','link','bolt','globe','coffee','music','bloom','summit','sunset','type',...Object.keys(social)],
@@ -85,7 +85,8 @@
   function loadProject(data, current) {
     if (!data || !/^qroom(?:-style)?\/[1-4]$/.test(data.schema) || typeof data.schema!=='string' || !data.style)
       fail('Scegli un progetto o uno stile di qroom.');
-    const style = readFields(data.style,base);
+    const saved=data.style.core==='handset'?{...data.style,core:'receiver'}:data.style;
+    const style = readFields(saved,base);
     if(/\/[12]$/.test(data.schema) && style.logo!=='none') {
       style.slot='off';
       if(!Object.hasOwn(data.style,'plate')) style.plate='round';
@@ -209,7 +210,7 @@
   }
   function socialMark(key,tone='brand',s=base,id='social') {
     const {w,h,d,ink}=social[key];
-    const scale=23/(key==='whatsapp'?448:Math.max(w,h));
+    const scale=23/(['whatsapp','instagram'].includes(key)?448:Math.max(w,h));
     const gradient=key==='instagram' && tone==='brand';
     const fill=tone==='ink'?s.ink:tone==='custom'?s.logoColor:gradient?'url(#'+id+')':ink;
     const palette=gradient?`<linearGradient id="${id}" x1="0%" y1="100%" x2="95%" y2="0%"><stop stop-color="#FFB322"/><stop offset=".38" stop-color="#FF254A"/><stop offset=".74" stop-color="#C020A9"/><stop offset="1" stop-color="#6548EB"/></linearGradient>`:'';

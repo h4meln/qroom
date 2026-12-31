@@ -45,37 +45,60 @@
     };
     return pathRect(offset,offset,w,w,...radii[style]);
   }
-  const receiver='M270 236Q243 239 242 279C242 343 352 460 422 458Q456 456 465 424L465 398Q465 384 452 380L402 361Q390 356 383 366L366 387Q332 371 310 334L331 316Q340 310 335 297L313 247Q309 236 297 236Z';
-  const phone='M265 181 Q201 181 201 245 V304 A195 195 0 0 0 396 499 H455 Q519 499 519 435 V357 Q519 333 495 327 L443 305 Q430 300 420 310 L375 340 Q365 335 360 325 L390 280 Q400 270 395 257 L373 205 Q367 181 343 181Z';
-  // Sagome compatte che conservano la densità del centro dopo la scansione.
-  const symbols={
-    letterF:'M319 496V375H276V318H319V290Q319 218 388 218H430V272H404Q378 272 378 300V318H429L420 375H378V496Z',
-    plane:'M235 337 455 249 415 443 345 391 311 424 307 369ZM312 360 321 394 334 374 417 286Z',
-    play:'M308 270Q299 264 299 278V422Q299 436 310 429L430 358Q443 350 430 342Z',
-    note:'M343 232H393Q399 282 452 287V334Q419 331 393 311V391A76 76 0 1 1 322 315V365A27 27 0 1 0 343 391Z',
-    inMark:'M245 309H291V445H245ZM244 268a24 24 0 1 0 48 0a24 24 0 1 0-48 0ZM318 309H361V327Q376 305 406 305Q457 305 457 365V445H412V368Q412 345 390 345Q363 345 363 375V445H318Z',
-    cross:'M240 235H312L369 312L435 235H462L381 330L468 461H400L335 373L259 461H232L322 355ZM277 255L410 440H431L301 255Z',
-    waves:'M246 299Q350 268 452 321M256 352Q348 327 436 371M268 402Q349 381 418 416',
-    pad:'M265 350a26 34 0 1 0 52 0a26 34 0 1 0-52 0ZM383 350a26 34 0 1 0 52 0a26 34 0 1 0-52 0Z',
-    pin:'M290 469L321 332Q311 298 340 287C382 275 348 339 351 351C353 386 401 371 401 313C401 243 285 257 288 328Q288 346 304 355L296 382C209 355 248 219 358 227C494 231 461 432 362 399L338 386L323 449Z',
-    loop:'M438 290C412 208 246 203 255 355C262 520 473 466 442 373C424 320 301 311 309 367C318 429 389 384 385 327C382 277 335 276 310 303'
+  // Sagome compatte per la zona di 3 × 3 moduli. I dettagli seguono il colore del foglio.
+  const glyphs={
+    receiver:{
+      d:'M269 177Q205 177 205 241V300A195 195 0 0 0 400 495H459Q523 495 523 431V353Q523 329 499 323L447 301Q434 296 424 306L379 336Q369 331 364 321L394 276Q404 266 399 253L377 201Q371 177 347 177Z'
+    },
+    lens:{
+      d:'M350 198a152 152 0 1 1 0 304a152 152 0 1 1 0-304ZM279 261a26 26 0 1 0 52 0a26 26 0 1 0-52 0Z'
+    },
+    letterF:{
+      d:'M261 521V415H205Q194 415 194 404V296Q194 285 205 285H261Q261 179 380 179H489V245H471Q451 245 451 285H509L489 415H451V521Z'
+    },
+    plane:{
+      d:'M184 300 488 179Q535 160 525 214L467 489Q459 532 420 509L283 416Q271 408 259 404L186 380Q139 363 152 331Q157 313 184 300Z',
+      transform:'translate(350 350) scale(0.88 0.88) translate(-350 -350)',
+      detail:'M190 388 466 228 277 415',width:34,opacity:0.44
+    },
+    play:{
+      d:'M191 250Q191 161 276 187L492 292Q564 350 492 408L276 513Q191 539 191 450Z'
+    },
+    note:{
+      d:'M230 171H430Q454 267 517 272V375Q473 375 454 353V405C454 562 185 557 185 397Q185 301 230 288Z',
+      detail:'M221 338Q241 311 293 312V202',width:21,opacity:0.32
+    },
+    inMark:{
+      d:'M193 291H288V435H277V502H193ZM187 228a42 42 0 1 0 84 0a42 42 0 1 0 -84 0ZM288 195H385V217C430 161 507 185 507 281V502H431V445Q431 419 412 419Q393 419 393 445V502H299V435H288Z',
+      detail:'M288 289V438M412 425V327Q412 297 383 325',width:22,opacity:0.3
+    },
+    cross:{
+      d:'M182 194H311L360 254 408 194H529L441 344 539 506H402L344 439 289 506H164L256 355Z',
+      detail:'M260 230 441 470',width:40,opacity:0.44
+    },
+    waves:{
+      d:'M221 210Q344 170 485 228C525 248 530 306 495 322L440 302Q497 327 508 346Q528 388 484 401L440 387Q510 417 480 475Q462 506 413 483Q349 453 249 483Q194 492 201 429L290 404Q195 429 184 381Q177 344 200 339L290 309Q161 343 184 258Q190 223 221 210Z',
+      detail:'M185 324Q354 265 511 338M194 416Q340 357 495 415',width:34,opacity:0.36
+    },
+    pad:{
+      d:'M236 220L295 195 312 216Q350 209 388 216L405 195 464 220Q531 301 518 438Q477 476 428 493L407 467Q350 483 293 467L272 493Q223 476 182 438Q169 301 236 220ZM250 396a28 28 0 1 0 56 0a28 28 0 1 0 -56 0ZM394 396a28 28 0 1 0 56 0a28 28 0 1 0 -56 0Z'
+    },
+    pin:{
+      d:'M246 530Q239 492 269 385L240 379Q188 421 195 303C229 126 520 145 514 319Q511 479 353 451Q320 524 264 543Q237 551 246 530Z',
+      detail:'M252 411C168 231 417 176 449 288C482 400 352 442 374 337Q398 272 343 290Q316 299 321 344L293 461',width:38,opacity:0.36
+    },
+    loop:{
+      d:'M495 258Q502 279 483 283L396 315Q471 310 500 349C529 369 512 514 348 514C227 514 194 431 194 350C194 258 238 182 348 182Q458 182 495 258Z',
+      detail:'M447 277C409 189 238 192 245 356C249 535 512 465 451 360C425 314 287 318 301 379C314 435 412 406 393 311Q376 254 310 301',width:32,opacity:0.34
+    }
   };
-  function coreMark(kind,which,color,bg,ink='#15213D') {
-    if(kind==='receiver') return `<path transform="translate(4 -4)" fill="${color}" d="${phone}"/>`;
-    if(kind==='lens') return `<circle cx="350" cy="350" r="152" fill="${color}"/><circle cx="306" cy="294" r="38" fill="${bg}" opacity=".28"/>`;
-    if(symbols[kind]) {
-      const round=['plane','pin','waves'].includes(kind), stroke=['waves','loop'].includes(kind);
-      const shape=kind==='pad'?'M249 226Q350 184 451 226Q512 304 506 445L429 484 409 458Q350 476 291 458L271 484 194 445Q188 304 249 226Z':
-        round?eyePath('circle',200,which):kind==='play'?pathRect(183,218,334,264,75):pathRect(195,195,310,310,kind==='loop'?122:99);
-      const pen=stroke?`stroke="${bg}" stroke-width="31" stroke-linecap="round" fill="none"`:`fill="${bg}" fill-rule="evenodd"`;
-      return `<path fill="${color}" d="${shape}"/><path ${pen} d="${symbols[kind]}" opacity="${Q.contrast(ink,bg)>=9 ? .31 : .26}"/>`;
-    }
-    if(kind==='handset') {
-      // La cornetta deve rimanere abbastanza scura anche dopo la conversione in bianco e nero.
-      const opacity=Q.contrast(ink,bg)>=9 ? .39 : .30;
-      return `<circle cx="350" cy="350" r="155" fill="${color}"/><path d="${receiver}" fill="${bg}" opacity="${opacity}"/>`;
-    }
-    return `<path fill="${color}" d="${eyePath(kind,200,which)}"/>`;
+  function coreMark(kind,which,color,bg) {
+    const glyph=glyphs[kind];
+    if(!glyph) return `<path fill="${color}" d="${eyePath(kind,200,which)}"/>`;
+    const {d,detail,width,opacity,transform}=glyph;
+    let mark=`<path fill="${color}" fill-rule="evenodd" d="${d}"/>`;
+    if(detail) mark+=`<path d="${detail}" fill="none" stroke="${bg}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity}"/>`;
+    return transform?`<g transform="${transform}">${mark}</g>`:mark;
   }
   function eye(x,y,which,s) {
     const aligned=!s.separate&&s.gradient!=='solid'&&which!==0;
@@ -84,8 +107,7 @@
     const color=(key)=>!s.separate?`url(#${ref})`:s.individual&&which?
       s[(which===1?'tr':'bl')+key]:s[key.toLowerCase()];
     const ring=eyePath(s.eye,0,which)+eyePath(s.eye,100,which);
-    const ink=s.separate?color('Inner'):s.ink;
-    return defs+`<g transform="translate(${x} ${y})"><path fill-rule="evenodd" fill="${color('Outer')}" d="${ring}"/>${coreMark(s.core,which,color('Inner'),s.bg,ink)}</g>`;
+    return defs+`<g transform="translate(${x} ${y})"><path fill-rule="evenodd" fill="${color('Outer')}" d="${ring}"/>${coreMark(s.core,which,color('Inner'),s.bg)}</g>`;
   }
   function finder(n,x,y) {
     return (x<7 && y<7) || (x>=n-7 && y<7) || (x<7 && y>=n-7);
@@ -172,7 +194,7 @@
       const y=ty?(band+rim)/2:w+(band-rim)/2;
       svg+=label(s.caption.trim(),w/2,y,w*(tag?.71:.87),band*.48,line?s.frameColor:s.textColor);
     }
-    if(Q.social[s.logo]) svg+='<metadata>Icon: Font Awesome Free 6.7.2 by Fonticons, Inc. · CC BY 4.0 · https://fontawesome.com · https://creativecommons.org/licenses/by/4.0/ · scaled and recolored</metadata>';
+    if(Q.social[s.logo]&&!Q.social[s.logo].original) svg+='<metadata>Icon: Font Awesome Free 6.7.2 by Fonticons, Inc. · CC BY 4.0 · https://fontawesome.com · https://creativecommons.org/licenses/by/4.0/ · scaled and recolored</metadata>';
     svg+=`<g transform="translate(${pad+rim} ${pad+rim+ty})"><path fill="url(#ink)" d="${drawCells(cells,s,false,art?.fit)}"/>`;
     svg+=eye(0,0,0,s)+eye(n-700,0,1,s)+eye(0,n-700,2,s)+(art?art.svg:logo(s,n))+'</g></svg>';
     if (uid!=='ink') svg=svg.replaceAll('#ink','#'+uid).replaceAll('id="ink','id="'+uid);

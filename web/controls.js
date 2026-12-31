@@ -9,7 +9,7 @@
   };
   const tabs={style:['Stile','style'],color:['Colori','paint'],logo:['Logo','image'],frame:['Cornice','frame'],advanced:['Opzioni','sliders']};
   const titles={
-    bubble:'Fumetto',handset:'Cornetta con disco',receiver:'Cornetta',camera:'Fotocamera',lens:'Obiettivo',screen:'Schermo',
+    bubble:'Fumetto',receiver:'Cornetta',camera:'Fotocamera',lens:'Obiettivo',screen:'Schermo',
     letterF:'Facebook',plane:'Aeroplano',play:'Riproduci',note:'Nota',inMark:'LinkedIn',cross:'X',waves:'Onde',
     pad:'Controller',pin:'Pinterest',loop:'Threads',contour:'Incastro',grid:'A griglia',off:'Sovrapposto',
     brand:'Originale',ink:'Come il QR',custom:'A scelta',
@@ -53,7 +53,7 @@
     let path='';
     if (key==='shape') path=Q.drawCells(demo,{...Q.base,shape:v,radius:36},true);
     else if (key==='eye') path=Q.eyePath(v,0,0)+Q.eyePath(v,100,0)+Q.eyePath('square',200,0);
-    else return `<svg aria-hidden="true" viewBox="155 155 390 390">${Q.coreMark(v,0,'currentColor','#FFFFFF')}</svg>`;
+    else return `<svg aria-hidden="true" viewBox="140 140 420 420">${Q.coreMark(v,0,'currentColor','#FFFFFF')}</svg>`;
     return `<svg aria-hidden="true" viewBox="0 0 ${key==='shape'?'400 400':'700 700'}" fill="currentColor"><path fill-rule="evenodd" d="${path}"/></svg>`;
   }
   function socialTiles(prefix,button) {
@@ -63,7 +63,7 @@
   const same=(s,part)=>Object.keys(part).every(k=>s[k]===part[k]);
   function cornerTile(key) {
     const {colors:{ink},corners:{eye,core}}=Q.themes[key];
-    return `<svg viewBox="0 0 700 700" aria-hidden="true"><path fill="${ink}" fill-rule="evenodd" d="${Q.eyePath(eye,0,0)+Q.eyePath(eye,100,0)}"/>${Q.coreMark(core,0,ink,'#FFFFFF',ink)}</svg>`;
+    return `<svg viewBox="0 0 700 700" aria-hidden="true"><path fill="${ink}" fill-rule="evenodd" d="${Q.eyePath(eye,0,0)+Q.eyePath(eye,100,0)}"/>${Q.coreMark(core,0,ink,'#FFFFFF')}</svg>`;
   }
   function suggestion(s) {
     const key=s.logo,t=Q.themes[key];

@@ -30,7 +30,9 @@ La distanza si misura in percentuale della larghezza di un modulo. In **Forma** 
 
 In **Logo → Social** trovi WhatsApp, Instagram, Facebook, Telegram, YouTube, TikTok, LinkedIn, X, Spotify, Discord, Pinterest e Threads. Puoi usare la tinta proposta, il colore del QR o una tinta a scelta. La selezione di un’icona lascia invariato il contenuto del QR.
 
-Ogni icona propone **Angoli**, **Colori** e **Applica tutto**. In **Stile** puoi combinare separatamente il contorno e il centro dei tre angoli. Per WhatsApp scegli **Fumetto** e **Cornetta**. La variante con disco rimane disponibile per i vecchi progetti. Per Instagram prova **Fotocamera** e **Obiettivo**, poi personalizza le tre tinte in **Colori**. Le palette usano toni scuri per conservare contrasto su fondo chiaro.
+Il simbolo centrale e quelli negli angoli sono disegnati senza un disco o un riquadro di sfondo. Puoi comunque aggiungere una base al logo centrale. Gli angoli usano tratti più spessi e dettagli in tinta per conservare la leggibilità in piccolo. Prova sempre il QR alle dimensioni di stampa.
+
+Ogni icona propone **Angoli**, **Colori** e **Applica tutto**. In **Stile** puoi combinare separatamente il contorno e il centro dei tre angoli. Per WhatsApp scegli **Fumetto** e **Cornetta**. Se apri un progetto che usava la cornetta con disco, qroom mostra la cornetta libera. Per Instagram prova **Fotocamera** e **Obiettivo**, poi personalizza le tre tinte in **Colori**. Le palette usano toni scuri per conservare contrasto su fondo chiaro.
 
 Altri esempi da aprire direttamente in Studio logo
 
@@ -75,7 +77,7 @@ Per pubblicare una copia su GitHub Pages, crea un fork e apri **Settings → Pag
 
 ## Componenti inclusi
 
-- Le 12 icone social provengono da [Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/brands) di Fonticons, Inc. · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [licenza inclusa](web/vendor/Font-Awesome-LICENSE.txt). I tracciati sono ridimensionati e ricolorati. I marchi appartengono ai rispettivi titolari.
+- Nove icone social provengono da [Font Awesome Free 6.7.2](https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/brands) di Fonticons, Inc. · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [licenza inclusa](web/vendor/Font-Awesome-LICENSE.txt). I tracciati sono ridimensionati e ricolorati. Per Telegram, YouTube e Spotify abbiamo disegnato rispettivamente un aeroplano, il simbolo di riproduzione e tre onde. I marchi appartengono ai rispettivi titolari.
 - [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) di Kazuhiko Arase per la matrice QR · [MIT](web/vendor/qrcode-LICENSE.txt). La copia di qroom espone le otto maschere, i moduli riservati e la versione minima.
 - [jsQR 1.4.0](https://github.com/cozmo/jsQR) per la verifica di lettura · [Apache 2.0](web/vendor/jsQR-LICENSE.txt).
 - [Inter](https://github.com/rsms/inter) per l’interfaccia e i tracciati delle didascalie · [SIL Open Font License 1.1](Inter-OFL.txt).
