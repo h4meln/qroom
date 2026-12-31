@@ -9,6 +9,8 @@
   };
   const tabs={style:['Stile','style'],color:['Colori','paint'],logo:['Logo','image'],frame:['Cornice','frame'],advanced:['Opzioni','sliders']};
   const titles={
+    bubble:'Fumetto',handset:'Cornetta',contour:'Incastro',grid:'A griglia',off:'Sovrapposto',
+    brand:'Originale',ink:'Come il QR',custom:'A scelta',
     square:'Quadrato',soft:'Morbido',round:'Arrotondato',circle:'Cerchio',leaf:'Foglia',petal:'Petalo',
     dots:'Punti',fluid:'Fluido',horizontal:'Orizzontale',vertical:'Verticale',
     heart:'Cuore',star:'Stella',wifi:'Wi-Fi',link:'Link',bolt:'Fulmine',globe:'Globo',coffee:'Caffè',music:'Musica',
@@ -48,8 +50,19 @@
     let path='';
     if (key==='shape') path=Q.drawCells(demo,{...Q.base,shape:v,radius:36},true);
     else if (key==='eye') path=Q.eyePath(v,0,0)+Q.eyePath(v,100,0)+Q.eyePath('square',200,0);
-    else path=Q.eyePath(v,0,0);
+    else return `<svg aria-hidden="true" viewBox="155 155 390 390">${Q.coreMark(v,0,'currentColor','#FFFFFF')}</svg>`;
     return `<svg aria-hidden="true" viewBox="0 0 ${key==='shape'?'400 400':'700 700'}" fill="currentColor"><path fill-rule="evenodd" d="${path}"/></svg>`;
+  }
+  function socialTiles(prefix,button) {
+    return Object.entries(Q.social).map(([key,item])=>button('logo',key,
+      `<svg aria-hidden="true" viewBox="0 0 24 24">${Q.socialMark(key,'brand',Q.base,prefix+key)}</svg>`,item.title)).join('');
+  }
+  function chatButton(s,studio=false) {
+    const active=s.eye==='bubble'&&s.core==='handset';
+    const ring=Q.eyePath('bubble',0,0)+Q.eyePath('bubble',100,0);
+    return `<button data-${studio?'cmd':'action'}="chatEyes" class="chat-eyes" ${press(active)}>
+      <svg viewBox="0 0 700 700" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${ring}"/>${Q.coreMark('handset',0,'currentColor','#FFFFFF')}</svg>
+      Angoli WhatsApp${active?icon('check'):''}</button>`;
   }
   function thumb(v) {
     const y=v==='top'?9:1;
@@ -61,7 +74,7 @@
     const s=state.style;
     const group=(title,body,cls='',note='')=>`<div><div class="row"><strong>${title}</strong>${note?`<span class="small-text">${note}</span>`:''}</div><div class="${cls}">${body}</div></div>`;
     const choose=(key,v,body,title=titles[v])=>`<button data-key="${key}" data-val="${v}" title="${title}" aria-label="${title}" ${press(s[key]===v)}>${body}</button>`;
-    const options=(key,title)=>group(title,Q.choices[key].map(v=>choose(key,v,example(key,v))).join(''),'choices',titles[s[key]]);
+    const options=(key,title)=>group(title,Q.choices[key].map(v=>choose(key,v,example(key,v))).join(''),key==='shape'?'choices':'choices eyes',titles[s[key]]);
     const segment=(key,title,values=Q.choices[key])=>group(title,values.map(v=>choose(key,v,titles[v]||v,titles[v]||v)).join(''),'segment');
     const toggle=(key,title)=>`<label class="toggle"><input type="checkbox" data-style="${key}" ${s[key]?'checked':''}>${title}</label>`;
     const range=(key,title,suffix='%',min=Q.limits[key][0],max=Q.limits[key][1])=>`<label class="control"><span class="row">${title}<span class="small-text"><output id="out-${key}">${s[key]}</output>${suffix}</span></span><input type="range" min="${min}" max="${max}" value="${s[key]}" data-style="${key}"></label>`;
@@ -75,7 +88,8 @@
         return `<button data-preset="${i}" style="--sample:${bg}" aria-label="${name}" title="${name}" ${press(on)}>${samples[i]}${on?'<span class="selected">'+icon('check')+'</span>':''}</button>`;
       }).join('');
       html=group('Stili pronti',tiles,'choices presets')+options('shape','Forma dei moduli')+options('eye','Forma degli angoli')+
-        `<details><summary>Dettagli delle forme</summary><div>${options('core','Centro degli angoli')}
+        options('core','Centro degli angoli')+chatButton(s);
+      if(!['horizontal','vertical'].includes(s.shape)) html+=`<details><summary>Dettagli delle forme</summary><div>
         ${['round','fluid'].includes(s.shape)?range('radius','Arrotondamento'):''}
         ${['square','round','dots'].includes(s.shape)?range('gap','Spazio tra i moduli'):''}</div></details>`;
     }
@@ -96,14 +110,25 @@
     }
     if (tab==='logo') {
       html=`<div class="logo-actions"><button class="drop" id="drop" data-action="logo">${s.logo==='custom'?'<img alt="" id="customLogo">':icon('upload')}${s.logo==='custom'?'Sostituisci logo':'Carica o trascina'}<span class="help">PNG, JPG, SVG, WebP · 5 MB</span></button><button class="studio-open" data-action="studio">${icon('studio')}Apri Studio logo<span>Ritaglio, sagoma e impronta</span></button></div>`+
+        group('Social',socialTiles('main-',choose),'choices socials',Q.social[s.logo]?.title)+
+        (s.logo==='whatsapp'?chatButton(s):'')+
         group('Simboli',choose('logo','none',icon('blank'),'Senza logo')+Object.entries(Q.logos).map(([key,path])=>
           choose('logo',key,`<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">${path}</svg>`)).join(''),'logos');
       if (s.logo!=='none') {
         const mode={center:'Centro',imprint:'Impronta',both:'Fusione'}[s.artMode];
         html+=`<div class="row"><strong>${mode}</strong><button class="plain accent" data-key="logo" data-val="none">Rimuovi logo</button></div>`;
-        if(s.artMode!=='imprint') html+=range('logoSize','Dimensione centrale');
+        if(Q.social[s.logo]) {
+          html+='<p class="help">L’icona cambia solo il disegno. Inserisci il link del profilo in Contenuto.</p>';
+          html+=segment('socialTone','Colore dell’icona');
+          if(s.socialTone==='custom') html+=color('logoColor','Tinta dell’icona');
+        }
+        if(s.artMode!=='imprint') {
+          html+=range('logoSize','Dimensione centrale')+segment('slot','Spazio per il logo');
+          if(s.slot!=='off') html+=range('clearance','Distanza dai moduli','% di un modulo');
+        }
         if(s.artMode!=='center') html+=range('strength','Intensità impronta');
-        if(s.artMode!=='imprint') html+=duo(s.plate!=='clear'?color('plateColor','Sfondo del logo'):'',Q.logos[s.logo]||s.logo==='type'||s.tint?color('logoColor','Simbolo'):'');
+        if(s.artMode!=='imprint'&&(s.plate!=='clear'||Q.logos[s.logo]||s.logo==='type'||s.tint))
+          html+=duo(s.plate!=='clear'?color('plateColor','Sfondo del logo'):'',Q.logos[s.logo]||s.logo==='type'||s.tint?color('logoColor','Simbolo'):'');
       }
       html+='<p class="help">Con un logo la correzione passa a H. In Studio logo puoi provare tre condizioni di lettura e cercare la dimensione più grande che supera i test.</p>';
     }
@@ -133,5 +158,5 @@
     $('size').disabled=state.format==='svg';
     if (state.format==='svg') $('size').innerHTML='<option>Vettoriale</option>';
   }
-  Object.assign(Q,{showFormats,showFields,showTools,names});
+  Object.assign(Q,{showFormats,showFields,showTools,names,chatButton,socialTiles,titles});
 })();

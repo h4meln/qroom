@@ -60,6 +60,14 @@ body:has(#studio[open]){overflow:hidden}
 .lab-symbols button,.lab-shapes button,.lab-masks button{padding:0;min-height:45px}
 .lab-symbols button svg{width:25px;height:25px}
 .lab-symbols b{font-size:1.17rem;letter-spacing:-.05em}
+.choices.eyes{grid-template-columns:repeat(7,minmax(0,1fr))}
+.choices.socials button{min-height:48px}
+.choices.socials svg{width:26px;height:26px}
+.chat-eyes{width:100%;color:#085742;gap:10px}
+.chat-eyes svg:first-child{width:26px;height:26px}
+.chat-eyes[aria-pressed=true]{color:#064d3c;background:#ebfaf3;border-color:#1a946c}
+.lab-audit .row{flex-wrap:wrap;gap:4px 8px}
+#maskInfo{white-space:nowrap}
 .lab-shapes{grid-template-columns:repeat(3,1fr)}
 .lab-shapes button{flex-direction:column;min-height:69px;font-size:.79rem;gap:5px}
 .lab-shapes button svg{width:24px;height:24px}
@@ -101,6 +109,8 @@ body:has(#studio[open]){overflow:hidden}
   .lab-upload{min-height:64px}.lab-symbols button{min-height:39px}
 }
 @media(max-width:540px){
+  .choices.eyes{gap:4px}
+  .choices.eyes svg{width:21px;height:21px}
   .studio-link{font-size:.8125rem;gap:5px;padding:0 8px}.creative{gap:1px}.creative svg{width:17px}
   .logo-actions{gap:8px}.logo-actions button{padding:10px 6px;font-size:.83rem}.logo-actions span{font-size:.76rem}
 }

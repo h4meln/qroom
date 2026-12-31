@@ -5,6 +5,7 @@
   const win=$('studio');
   const freshImage={fit:'contain',zoom:100,rotation:0,panX:0,panY:0,flip:false,cut:false,trim:false,tint:false,tolerance:30};
   const names={
+    ...Q.titles,
     center:'Centro',imprint:'Impronta',both:'Fusione',source:'Logo',form:'Forma',edit:'Ritaglio',texture:'Trama',
     bloom:'Fiore',summit:'Vetta',sunset:'Tramonto',type:'Iniziali',heart:'Cuore',star:'Stella',wifi:'Wi-Fi',
     link:'Link',bolt:'Fulmine',globe:'Globo',coffee:'Caffè',music:'Musica',
@@ -125,22 +126,37 @@
       if(pane==='source') {
         html+=`<button class="lab-upload" data-cmd="upload">${image?'<img id="artThumb" alt="">':icon('upload')}
           <span>${image?'Sostituisci immagine':'Carica o trascina un’immagine'}<small>PNG, JPG, SVG, WebP · 5 MB</small></span></button>`;
-        const icons=[...Object.keys(Q.marks),'type',...Object.keys(Q.logos)];
-        html+=`<div class="lab-symbols">${icons.map(key=>b('logo',key,key==='type'?'<b>Aa</b>':
-          `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${Q.marks[key]||Q.logos[key]}</svg>`)).join('')}</div>`;
         if(image&&s.logo!=='custom') html+=action('useImage','Riusa la mia immagine','image','plain accent');
-        if(s.logo==='type') html+='<label class="control">Iniziali<input id="initials" type="text" data-prop="initials" maxlength="3"></label>';
-        if(central) html+=range('logoSize','Dimensione logo','%',action('find','Trova misura','spark','plain accent find'));
-        if(print) html+=range('printSize','Ampiezza impronta')+range('strength','Intensità');
-        if(Q.logos[s.logo]||s.logo==='type') html+=`<div class="chips">${color('logoColor','Simbolo')}${color('plateColor','Base')}</div>`;
         if(s.logo==='custom') {
-          html+=toggle('cut','Rimuovi sfondo uniforme')+(s.cut?range('tolerance','Tolleranza',''):toggle('trim','Rifila margini trasparenti'))+
-            toggle('tint','Applica una tinta')+(s.tint?color('logoColor','Tinta logo'):'')+'<div id="autoColors"></div>';
+          html+=toggle('cut','Rimuovi sfondo uniforme')+(s.cut?range('tolerance','Tolleranza',''):toggle('trim','Rifila margini trasparenti'));
         }
+        if(s.logo==='type') html+='<label class="control">Iniziali<input id="initials" type="text" data-prop="initials" maxlength="3"></label>';
+        const sizing=(central?range('logoSize','Dimensione logo','%',action('find','Trova misura','spark','plain accent find')):'')+
+          (print?range('printSize','Ampiezza impronta')+range('strength','Intensità'):'');
+        if(!Q.social[s.logo]) html+=sizing;
+        if(s.logo==='custom') html+=toggle('tint','Applica una tinta')+(s.tint?color('logoColor','Tinta logo'):'')+'<div id="autoColors"></div>';
+        if(Q.logos[s.logo]||s.logo==='type') html+=`<div class="chips">${color('logoColor','Simbolo')}${s.plate==='clear'?'':color('plateColor','Base')}</div>`;
+        const icons=[...Object.keys(Q.marks),'type',...Object.keys(Q.logos)];
+        html+=row('Social',`<div class="lab-symbols">${Q.socialTiles('lab-',b)}</div>`,
+          Q.social[s.logo]?`<span class="lab-val">${Q.social[s.logo].title}</span>`:'');
+        if(s.logo==='whatsapp') html+=Q.chatButton(s,true);
+        if(Q.social[s.logo]) {
+          html+=sizing+row('Colore dell’icona',segment('socialTone'));
+          if(s.socialTone==='custom') html+=color('logoColor','Tinta dell’icona');
+          html+=hint('L’icona cambia solo il disegno. Dopo Applica, inserisci il tuo link in Contenuto.');
+        }
+        html+=row('Simboli',`<div class="lab-symbols">${icons.map(key=>b('logo',key,key==='type'?'<b>Aa</b>':
+          `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${Q.marks[key]||Q.logos[key]}</svg>`)).join('')}</div>`);
         html+=hint(print?'La trama segue i toni del disegno. I centri dei moduli conservano i colori del QR.':
           '“Trova misura” prova larghezze dal 42% all’8% a passi di due punti e sceglie la prima che supera le tre letture.');
       }
       if(pane==='form') {
+        html+=row('Spazio per il logo',segment('slot'));
+        if(s.slot!=='off') html+=range('clearance','Distanza dai moduli','% di un modulo');
+        html+=hint(s.slot==='off'?'Il logo si sovrappone alla trama.':
+          (s.slot==='grid'?'La griglia lascia liberi moduli interi. ':'I moduli si riducono lungo il contorno. ')+
+          (s.plate==='clear'?'La base trasparente segue il profilo del logo.':'Scegli Trasparente per seguire il profilo del logo.')+
+          (s.logo==='custom'&&!s.cut?' Se la foto ha un fondo pieno, rimuovilo nella scheda Logo.':''));
         const shapes=['outline','clear','round','circle','square','hex','diamond','flower','heart'];
         html+=row('Forma della base',`<div class="lab-shapes">${shapes.map(k=>b('plate',k,
           (k==='clear'?icon('blank'):k==='outline'?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${Q.logos.star}</svg>`:
@@ -198,7 +214,8 @@
       if(prev) URL.revokeObjectURL(prev);
       proof.hidden=false;
       $('labMessage').hidden=true;
-      $('maskInfo').textContent='Trama '+(d.mask+1)+' · H';
+      $('maskInfo').textContent='Trama '+(d.mask+1)+' · H'+(d.omitted?' · '+d.omitted+' liberi':'');
+      $('maskInfo').title=d.omitted?'Moduli scuri rimossi per fare spazio al logo':'Correzione degli errori H';
       if(s.logo==='custom') palette(d.colors);
     }
     async function update(message='') {
@@ -222,6 +239,7 @@
             audit(checks);
             $('applyLogo').disabled=false;
             if(d.contrast<3) note('Contrasto basso. Scurisci i moduli.');
+            else if(d.protectedCount) note('Il logo è vicino a un riferimento del QR. Riducilo o spostalo per evitare tagli.');
             else if(!message&&checks.includes(false)) note('Prova a ridurre dimensione o intensità.');
           } catch(e) {if(!stale()) failure(e);}
         },130);
@@ -239,6 +257,7 @@
           note('Prova al '+size+'%…');
           const d=await Q.design(payload,{...s,logoSize:size},920);
           if(stale()) return;
+          if(d.protectedCount) {await next();continue;}
           const all=await probe(d,payload,stale,true);
           if(stale()) return;
           if(all.length===3&&all.every(Boolean)) {
@@ -253,7 +272,8 @@
     }
     function pickLogo(logo) {
       Object.assign(s,freshImage,{logo,image:logo==='custom'?image:''});
-      if(logo==='custom'&&s.plate==='outline') s.plate='round';
+      if(logo==='custom') Object.assign(s,{plate:'clear',slot:'contour'});
+      if(Q.social[logo]) Q.selectSocial(s,logo);
       pane='source';options(true);update();
     }
     async function load(file) {
@@ -280,6 +300,7 @@
       if(cmd==='lens') {lens=!lens;tool='crop';if(lens) pane='edit';options(true);return;}
       if(cmd==='useImage') {pickLogo('custom');return;}
       if(cmd==='find') {findSize();return;}
+      if(cmd==='chatEyes') Q.toggleChatEyes(s);
       if(cmd==='home') {center();return;}
       if(cmd==='reset') {s={...initial};image=s.image;pane='source';tool='move';}
       if(cmd==='clearCrop') Object.assign(s,{zoom:100,rotation:0,panX:0,panY:0,flip:false,fit:'contain'});

@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const utf8 = new TextEncoder();
+  const social=globalThis.QroomSocial;
   qrcode.stringToBytes = s => Array.from(utf8.encode(s));
 
   const types = {
@@ -25,8 +26,9 @@
     ink:'#15213D', end:'#5135CE', bg:'#FFFFFF', gradient:'solid', angle:45,
     separate:false, outer:'#15213D', inner:'#15213D',
     individual:false, trOuter:'#15213D', trInner:'#15213D', blOuter:'#15213D', blInner:'#15213D',
-    logo:'none', image:'', logoSize:24, plate:'round', logoColor:'#15213D', plateColor:'#FFFFFF',
-    artMode:'center', logoX:0, logoY:0, logoRatio:100, logoPad:10, strokeWidth:0, strokeColor:'#5745E8',
+    logo:'none', image:'', logoSize:24, plate:'clear', logoColor:'#15213D', plateColor:'#FFFFFF',
+    slot:'contour', clearance:60, socialTone:'brand',
+    artMode:'center', logoX:0, logoY:0, logoRatio:100, logoPad:5, strokeWidth:0, strokeColor:'#5745E8',
     fit:'contain', zoom:100, rotation:0, panX:0, panY:0, flip:false, trim:false, cut:false,
     tolerance:30, tint:false, initials:'QR', printSize:92, strength:70, detail:'normal', mask:'auto',
     frame:'none', caption:'SCANSIONAMI', frameColor:'#15213D', textColor:'#FFFFFF',
@@ -34,10 +36,11 @@
   };
   const choices = {
     shape:['square','round','dots','fluid','horizontal','vertical'],
-    eye:['square','soft','round','circle','leaf','petal'],
-    core:['square','soft','round','circle','leaf','petal'],
+    eye:['square','soft','round','circle','leaf','petal','bubble'],
+    core:['square','soft','round','circle','leaf','petal','handset'],
     gradient:['solid','linear','radial'], ecc:['L','M','Q','H'],
-    logo:['none','custom','heart','star','wifi','link','bolt','globe','coffee','music','bloom','summit','sunset','type'],
+    logo:['none','custom','heart','star','wifi','link','bolt','globe','coffee','music','bloom','summit','sunset','type',...Object.keys(social)],
+    slot:['contour','grid','off'],socialTone:['brand','ink','custom'],
     plate:['square','round','circle','hex','diamond','flower','heart','outline','clear'],
     artMode:['center','imprint','both'],fit:['contain','cover'],detail:['normal','fine'],
     mask:['auto','0','1','2','3','4','5','6','7'],
@@ -47,7 +50,7 @@
   const limits = {gap:[0,20],radius:[6,48],angle:[0,360],logoSize:[8,42],border:[4,12],
     logoX:[-20,20],logoY:[-20,20],logoRatio:[50,280],logoPad:[0,28],strokeWidth:[0,9],
     zoom:[30,400],rotation:[-180,180],panX:[-100,100],panY:[-100,100],tolerance:[0,110],
-    printSize:[35,100],strength:[15,100]};
+    printSize:[35,100],strength:[15,100],clearance:[0,150]};
   const colors = Object.keys(base).filter(k => String(base[k]).startsWith('#'));
   const formats = ['png','svg','jpg'];
   const sizes = [512,1024,1536,2048,3072,4096];
@@ -79,9 +82,14 @@
     return out;
   }
   function loadProject(data, current) {
-    if (!data || !['qroom/1','qroom-style/1','qroom/2','qroom-style/2'].includes(data.schema) || !data.style)
+    if (!data || !['qroom/1','qroom-style/1','qroom/2','qroom-style/2','qroom/3','qroom-style/3'].includes(data.schema) || !data.style)
       fail('Scegli un progetto o uno stile di qroom.');
     const style = readFields(data.style,base);
+    if(!data.schema.endsWith('/3') && style.logo!=='none') {
+      style.slot='off';
+      if(!Object.hasOwn(data.style,'plate')) style.plate='round';
+      if(!Object.hasOwn(data.style,'logoPad')) style.logoPad=10;
+    }
     if (style.logo==='custom' && !style.image) fail('Il logo del progetto è mancante.');
     if (data.schema.endsWith('/1') && style.plate==='circle') style.logoPad=16;
     if (data.schema.startsWith('qroom-style/')) return {...current,style};
@@ -95,10 +103,10 @@
   function saveProject(state, styleOnly=false) {
     const {style,kind,fields,format,size} = state;
     const clean = {...style, image:style.logo==='custom'?style.image:''};
-    if (styleOnly) return {schema:'qroom-style/2',style:clean};
+    if (styleOnly) return {schema:'qroom-style/3',style:clean};
     const active = {...fields[kind]};
     if (kind==='wifi' && active.security==='nopass') active.password = '';
-    return {schema:'qroom/2',kind,fields:active,style:clean,format,size};
+    return {schema:'qroom/3',kind,fields:active,style:clean,format,size};
   }
 
   function url(raw) {
@@ -198,7 +206,24 @@
     const bytes=utf8.encode(payload);
     return !!decoded && decoded.binaryData.length===bytes.length && bytes.every((x,i)=>decoded.binaryData[i]===x);
   }
-  globalThis.Qroom = {types,presets,base,preset,blank,choices,limits,colors,formats,sizes,
+  function socialMark(key,tone='brand',s=base,id='social') {
+    const {w,h,d,ink}=social[key];
+    const scale=23/(key==='whatsapp'?448:Math.max(w,h));
+    const gradient=key==='instagram' && tone==='brand';
+    const fill=tone==='ink'?s.ink:tone==='custom'?s.logoColor:gradient?'url(#'+id+')':ink;
+    const palette=gradient?`<linearGradient id="${id}" x1="0%" y1="100%" x2="95%" y2="0%"><stop stop-color="#FFB322"/><stop offset=".38" stop-color="#FF254A"/><stop offset=".74" stop-color="#C020A9"/><stop offset="1" stop-color="#6548EB"/></linearGradient>`:'';
+    return palette+`<path fill="${fill}" transform="translate(12 12) scale(${scale}) translate(${-w/2} ${-h/2})" d="${d}"/>`;
+  }
+  function selectSocial(s,logo) {
+    Object.assign(s,{logo,image:'',plate:'clear',logoPad:3,slot:'contour',
+      socialTone:'brand',strokeWidth:0,logoRatio:100});
+  }
+  const chatEyes={eye:'bubble',core:'handset'};
+  function toggleChatEyes(s) {
+    const active=s.eye===chatEyes.eye&&s.core===chatEyes.core;
+    Object.assign(s,active?{eye:base.eye,core:base.core}:chatEyes);
+  }
+  globalThis.Qroom = {types,presets,base,preset,blank,choices,limits,colors,formats,sizes,social,socialMark,selectSocial,chatEyes,toggleChatEyes,
     content,matrix,loadProject,saveProject,contrast,matches};
 })();
 

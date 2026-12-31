@@ -91,6 +91,7 @@
       else status('Lettura da verificare','warn');
       const tips=[];
       if (drawing.contrast<4.5) tips.push('Contrasto basso. Scegli colori più scuri su uno sfondo chiaro.');
+      if (drawing.protectedCount) tips.push('Il logo è vicino a un riferimento del QR. Riducilo o spostalo per evitare tagli.');
       if (!verified) tips.push('Il lettore integrato non riconosce il QR. Prova a semplificare le forme o a ridurre il logo.');
       if (tips.length) {
         $('warnings').innerHTML=tips.join(' ')+(state.style.logo==='none'?'':' <button class="plain" data-action="studio">Regola logo</button>')+' <button class="plain" data-action="optimize">Ottimizza lettura</button>';
@@ -154,7 +155,7 @@
       <button data-action="saveStyle">${icon('style')}Salva solo lo stile</button>`),
     saveStyle:()=>saveProject(true), saveAll:()=>saveProject(false),
     help:()=>modal('Come usare qroom',`<div><h3>1. Scegli il contenuto</h3><p>Sostituisci l’indirizzo di esempio con il tuo. Se scrivi solo il dominio, qroom aggiunge https://. “Mostra dati” visualizza ciò che leggerà il telefono.</p></div>
-      <div><h3>2. Personalizza il design</h3><p>Apri Studio logo per ritagliare e spostare un’immagine. Impronta la estende sulla trama. Fusione aggiunge anche il logo centrale. “Trova misura” prova diverse dimensioni. Le frecce in alto annullano o ripetono le modifiche.</p></div>
+      <div><h3>2. Personalizza il design</h3><p>In Logo puoi scegliere un’icona social. In Stile abbina Fumetto e Cornetta. Per inserire un’immagine apri Studio logo, ritagliala e scegli Forma → Incastro. I moduli seguono il profilo del logo. “Trova misura” prova diverse dimensioni.</p></div>
       <div><h3>3. Verifica e scarica</h3><p>La verifica rilegge l’immagine e confronta i dati. Non controlla se il sito è online. Usa SVG per la stampa o PNG per lo schermo. Prova sempre la copia stampata con più telefoni.</p></div>
       <div><h3>Riapri quando vuoi</h3><p>Salva il progetto prima di chiudere la scheda. qroom non mantiene una cronologia permanente e non richiede un account.</p></div>
       <button data-action="info">${icon('lock')}Come funziona il QR statico</button>`),
@@ -181,6 +182,7 @@
       toast('Stile ad alto contrasto applicato. Puoi annullare la modifica.');
     },
     logo:()=>$('logoFile').click(),
+    chatEyes:()=>change(()=>Q.toggleChatEyes(state.style),{refresh:'tools'}),
     studio:()=>openStudio(),
     data:()=>{
       if (!ready) return;
@@ -227,6 +229,7 @@
         if (d.key==='logo') {
           state.style.image='';
           Object.assign(state.style,Q.freshImage);
+          if(Q.social[d.val]) Q.selectSocial(state.style,d.val);
         }
       },{refresh:'tools'});
       if (details) $('tools').querySelector('details').open=true;
@@ -293,8 +296,8 @@
     try { payload=Q.content(state.kind,state.fields[state.kind]); }
     catch (e) { toast(e.message); return; }
     const draft={...state.style};
-    if (image) Object.assign(draft,Q.freshImage,{logo:'custom',image});
-    if (draft.logo==='none') Object.assign(draft,Q.freshImage,{logo:'bloom',logoSize:25,plate:'outline'});
+    if (image) Object.assign(draft,Q.freshImage,{logo:'custom',image,plate:'clear',slot:'contour'});
+    if (draft.logo==='none') Object.assign(draft,Q.freshImage,{logo:'bloom',logoSize:25,plate:'clear',slot:'contour'});
     Q.openStudio(payload,draft,style=>change(()=>{state.style=style;tab='logo';},{refresh:'tools'}));
   }
   async function setLogo(file) {
@@ -314,15 +317,18 @@
     if (name==='drop') setLogo(e.dataTransfer.files[0]);
   });
   function demo() {
-    if(location.hash!=='#fusione'||$('studio').open||dialog.open) return;
-    const draft={...state.style,logo:'bloom',artMode:'both',shape:'dots',ink:'#341355',
-      plate:'outline',detail:'fine',strength:86,logoSize:24};
+    if(!['#fusione','#whatsapp'].includes(location.hash)||$('studio').open||dialog.open) return;
+    const draft=location.hash==='#whatsapp'?
+      {...Q.base,...Q.chatEyes,logo:'whatsapp',ink:'#064D3C',radius:42,logoSize:25,logoPad:3}:
+      {...Q.base,logo:'bloom',artMode:'both',shape:'dots',ink:'#341355',
+        plate:'outline',logoPad:10,slot:'off',detail:'fine',strength:86,logoSize:24};
     try {
       const payload=Q.content(state.kind,state.fields[state.kind]);
       Q.openStudio(payload,draft,style=>change(()=>{state.style=style;tab='logo';},{refresh:'tools'}));
     } catch (e) {toast(e.message);}
   }
   if(location.hash==='#fusione') state.fields.url.url='https://h4meln.github.io/qroom/';
+  if(location.hash==='#whatsapp') state.fields.url.url='https://www.whatsapp.com/';
   show();
   demo();
   window.addEventListener('hashchange',demo);

@@ -23,6 +23,7 @@
   function sourceSVG(s) {
     const key=s.logo;
     let path=marks[key] || Q.logos[key];
+    if (Q.social[key]) path=Q.socialMark(key,s.socialTone,s);
     if (key==='type') {
       if (!s.initials.trim()) throw new Error('Inserisci da una a tre iniziali.');
       path=Q.label(s.initials.trim(),12,12,23,26,s.logoColor);
@@ -105,17 +106,32 @@
     const w=k*Math.min(1,ratio), h=k/Math.max(1,ratio);
     return {w,h,x:.5-w/2+(print?0:s.logoX/100),y:.5-h/2+(print?0:s.logoY/100)};
   }
-  // Calcola il contorno sull'alfa, senza convertire il disegno del logo in un rettangolo.
-  function outline(ctx,s) {
-    const {width:w,height:h}=ctx.canvas, pixels=ctx.getImageData(0,0,w,h);
-    const dist=new Float32Array(w*h), radius=Math.min(w,h)*s.logoPad/100;
-    const line=radius-Math.min(w,h)*s.strokeWidth/100;
-    const inside=s.plateColor.slice(1).match(/../g).map(c=>parseInt(c,16));
-    const edge=s.strokeColor.slice(1).match(/../g).map(c=>parseInt(c,16));
-    const result=ctx.createImageData(w,h);
+  // Distanza in pixel dal bordo più vicino, condivisa da Sagoma e Incastro.
+  function distanceField(ctx,fillHoles=false) {
+    const {width:w,height:h}=ctx.canvas, pixels=ctx.getImageData(0,0,w,h).data;
+    const dist=new Float32Array(w*h);
+    if(fillHoles) {
+      // Solo l'esterno è disponibile per i moduli. Restano vuoti anche gli
+      // spazi interni di un fumetto, di un anello o delle lettere.
+      const queue=new Int32Array(w*h), seen=new Uint8Array(w*h);
+      let head=0,tail=0;
+      const visit=k=>{
+        if(seen[k]||pixels[k*4+3]>68) return;
+        seen[k]=1;queue[tail++]=k;
+      };
+      visit(0);
+      while(head<tail) {
+        const k=queue[head++];
+        if(k%w) visit(k-1);
+        if(k%w<w-1) visit(k+1);
+        if(k>=w) visit(k-w);
+        if(k<seen.length-w) visit(k+w);
+      }
+      for(let k=0;k<seen.length;k++) if(!seen[k]) pixels[k*4+3]=255;
+    }
     const d=Math.SQRT2;
     for(let k=0;k<dist.length;k++){
-      if (pixels.data[k*4+3]>68) continue;
+      if (pixels[k*4+3]>68) continue;
       const x=k%w;
       dist[k]=Math.min(x?dist[k-1]+1:1e4,k>=w?dist[k-w]+1:1e4,
         x&&k>=w?dist[k-w-1]+d:1e4,x<w-1&&k>=w?dist[k-w+1]+d:1e4);
@@ -124,6 +140,17 @@
       const x=k%w,below=k<dist.length-w;
       dist[k]=Math.min(dist[k],x<w-1?dist[k+1]+1:1e4,below?dist[k+w]+1:1e4,
         x&&below?dist[k+w-1]+d:1e4,x<w-1&&below?dist[k+w+1]+d:1e4);
+    }
+    return dist;
+  }
+  function outline(ctx,s) {
+    const {width:w,height:h}=ctx.canvas;
+    const dist=distanceField(ctx), radius=Math.min(w,h)*s.logoPad/100;
+    const line=radius-Math.min(w,h)*s.strokeWidth/100;
+    const inside=s.plateColor.slice(1).match(/../g).map(c=>parseInt(c,16));
+    const edge=s.strokeColor.slice(1).match(/../g).map(c=>parseInt(c,16));
+    const result=ctx.createImageData(w,h);
+    for(let k=0;k<dist.length;k++){
       if (dist[k]>radius+1) continue;
       const color=dist[k]>line?edge:inside;
       result.data.set(color,k*4);
@@ -175,7 +202,8 @@
     ctx.restore();
     if(source.vector) {
       const crop=path||plates.square;
-      svg+=`<clipPath id="${id}Crop"><path d="${crop}"/></clipPath><g clip-path="url(#${id}Crop)"><g transform="scale(${100/w} ${100/h}) ${transform} scale(${scale*iw/24}) translate(-12 -12)">${source.vector}</g>`;
+      const vector=source.vector.replaceAll('id="social"',`id="${id}Social"`).replaceAll('#social)',`#${id}Social)`);
+      svg+=`<clipPath id="${id}Crop"><path d="${crop}"/></clipPath><g clip-path="url(#${id}Crop)"><g transform="scale(${100/w} ${100/h}) ${transform} scale(${scale*iw/24}) translate(-12 -12)">${vector}</g>`;
       if(path && s.strokeWidth) svg+=`<path d="${path}" fill="none" stroke="${s.strokeColor}" stroke-width="${2*s.strokeWidth}"/>`;
       svg+='</g>';
     } else {
@@ -187,9 +215,11 @@
     return result;
   }
 
-  let versionCache;
+  const versionCache=new Map();
+  let lastPayload;
   function variants(payload,minimum) {
-    if(versionCache?.payload===payload&&versionCache.minimum===minimum) return versionCache;
+    if(payload!==lastPayload) {versionCache.clear();lastPayload=payload;}
+    if(versionCache.has(minimum)) return versionCache.get(minimum);
     if(new TextEncoder().encode(payload).length>1273) throw new Error('Troppi dati per la correzione H. Riduci il testo o rimuovi il logo.');
     const qr=qrcode(0,'H');
     qr.addData(payload,'Byte');
@@ -203,7 +233,10 @@
       }
     } catch {throw new Error('Troppi dati per un QR con logo. Riduci il testo.');}
     const n=reserved.length;
-    return versionCache={payload,minimum,n,choices,reserved};
+    const result={n,choices,reserved};
+    if(versionCache.size>=2) versionCache.delete(versionCache.keys().next().value);
+    versionCache.set(minimum,result);
+    return result;
   }
   function shapePath(n,include) {
     let path='';
@@ -217,8 +250,39 @@
     }
     return path;
   }
+  // Ritaglia la griglia, non l'immagine. Non alterare le otto matrici in cache.
+  function fitCells(grid,layer,s) {
+    if (!layer||s.slot==='off') return null;
+    const {n,reserved}=grid, {x,y,w,h,paint}=layer;
+    const step=n<=65?12:8;
+    const left=Math.max(0,Math.floor(x*n)-4),top=Math.max(0,Math.floor(y*n)-4);
+    const cols=Math.min(n-left,Math.ceil((x+w)*n)-left+4);
+    const rows=Math.min(n-top,Math.ceil((y+h)*n)-top+4);
+    const patch=Q.canvas(cols*step,rows*step,false);
+    patch.drawImage(paint.image,(x*n-left)*step,(y*n-top)*step,w*n*step,h*n*step);
+    const dist=distanceField(patch,true);
+    const fit=new Uint8Array(n*n).fill(100);
+    let protectedCount=0;
+    for(let v=0;v<rows;v++) for(let u=0;u<cols;u++) {
+      const i=left+u, j=top+v;
+      const pixel=(v*step+step/2)*cols*step+u*step+step/2;
+      const margin=dist[pixel]/step-s.clearance/100;
+      if(reserved[j][i]) {
+        if(margin<.25) protectedCount++;
+        continue;
+      }
+      if(s.slot==='grid') {
+        if(margin<.60) fit[j*n+i]=0;
+      } else if(margin<.97) {
+        fit[j*n+i]=margin<.30?0:Math.min(96,Math.round(46+73*(margin-.30)));
+      }
+    }
+    return {fit,protectedCount};
+  }
   function imprint(grid,art,style) {
     const {n,choices,reserved}=grid;
+    const space=fitCells(grid,art.find(layer=>!layer.print),style);
+    const fit=space?.fit;
     const thumb=Q.canvas(n,n,false);
     thumb.imageSmoothingQuality='high';
     for (const layer of art) {
@@ -230,9 +294,10 @@
     const costs=choices.map(cells=>{
       let cost=0;
       for(let k=0;k<n*n;k++){
-        if (!pixels[4*k+3]) continue;
         const x=k%n,y=Math.floor(k/n);
         if(reserved[y][x]) continue;
+        if(fit && fit[k]<100 && cells[y][x]) cost+=(100-fit[k])*2.4;
+        if (!pixels[4*k+3]) continue;
         const light=(.2126*pixels[k*4]+.7152*pixels[k*4+1]+.0722*pixels[k*4+2])/255;
         cost+=(cells[y][x]?light:1-light)*pixels[k*4+3];
       }
@@ -244,8 +309,8 @@
     for (const layer of art) {
       const {x,y,w,h,paint,opacity,print}=layer;
       const id=print?'imprintArea':'centerArea';
-      const allowed=print?(x,y)=>!reserved[y][x]:
-        (x,y)=>!reserved[y][x]||(x>=9&&y>=9&&x<n-9&&y<n-9);
+      const allowed=print?(x,y)=>!reserved[y][x]&&(!fit||fit[y*n+x]===100):
+        (x,y)=>!reserved[y][x]||(!fit&&x>=9&&y>=9&&x<n-9&&y<n-9);
       const clip=shapePath(n,allowed);
       svg+=`<clipPath id="${id}"><path d="${clip}"/></clipPath><g clip-path="url(#${id})"><g opacity="${opacity}" transform="translate(${x*n*100} ${y*n*100}) scale(${w*n} ${h*n})">${paint.svg}</g>`;
       if(print) {
@@ -261,13 +326,22 @@
       }
       svg+='</g>';
     }
-    return {cells,svg,mask};
+    let omitted=0;
+    if(fit) cells.forEach((row,j)=>row.forEach((ink,i)=>{if(ink&&!fit[j*n+i]) omitted++;}));
+    return {cells,svg,mask,fit,omitted,protectedCount:space?.protectedCount||0};
   }
   async function design(payload,style,width=1024) {
     const s={...style};
     if(s.logo==='none') return Q.render(payload,s,width);
     const source=await getSource(s);
-    const grid=variants(payload,s.artMode==='center'?3:s.detail==='fine'?11:6);
+    let grid=variants(payload,s.artMode==='center'?3:s.detail==='fine'?11:6);
+    // Nelle versioni 7–13 un allineatore si trova esattamente al centro.
+    // Scegli una griglia con spazio centrale quando il logo lo occuperebbe.
+    if(s.slot!=='off'&&s.artMode!=='imprint'&&grid.n>=45&&grid.n<=69) {
+      const box=layout(s,false);
+      if(Math.abs(s.logoX/100)<box.w/2+2.5/grid.n && Math.abs(s.logoY/100)<box.h/2+2.5/grid.n)
+        grid=variants(payload,14);
+    }
     const layers=[];
     if(s.artMode!=='center') layers.push({...layout(s,true),print:true,paint:paint(source,s,true),opacity:s.strength*.0085});
     if(s.artMode!=='imprint') layers.push({...layout(s,false),print:false,paint:paint(source,s,false),opacity:1});

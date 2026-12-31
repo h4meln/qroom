@@ -23,6 +23,11 @@
   }
   function eyePath(style,offset,which) {
     const w=700-2*offset, r=Math.round(w*.43);
+    if (style==='bubble') {
+      return offset===0 ?
+        'M350 0A350 350 0 1 1 178 655L0 700 46 524A350 350 0 0 1 350 0Z':
+        'M350 100A250 250 0 1 1 193 545L139 560 154 505A250 250 0 0 1 350 100Z';
+    }
     if (style==='circle') {
       const t=w/2;
       return `M350 ${offset}a${t} ${t} 0 1 0 0 ${w}a${t} ${t} 0 1 0 0 -${w}Z`;
@@ -35,22 +40,38 @@
     };
     return pathRect(offset,offset,w,w,...radii[style]);
   }
+  const receiver='M270 236Q243 239 242 279C242 343 352 460 422 458Q456 456 465 424L465 398Q465 384 452 380L402 361Q390 356 383 366L366 387Q332 371 310 334L331 316Q340 310 335 297L313 247Q309 236 297 236Z';
+  function coreMark(kind,which,color,bg,ink='#15213D') {
+    if(kind==='handset') {
+      // La cornetta deve rimanere abbastanza scura anche dopo la conversione in bianco e nero.
+      const opacity=Q.contrast(ink,bg)>=9 ? .39 : .30;
+      return `<circle cx="350" cy="350" r="155" fill="${color}"/><path d="${receiver}" fill="${bg}" opacity="${opacity}"/>`;
+    }
+    return `<path fill="${color}" d="${eyePath(kind,200,which)}"/>`;
+  }
   function eye(x,y,which,s) {
     const color=(key)=>!s.separate?'url(#ink)':s.individual&&which?
       s[(which===1?'tr':'bl')+key]:s[key.toLowerCase()];
     const ring=eyePath(s.eye,0,which)+eyePath(s.eye,100,which);
-    return `<g transform="translate(${x} ${y})"><path fill-rule="evenodd" fill="${color('Outer')}" d="${ring}"/><path fill="${color('Inner')}" d="${eyePath(s.core,200,which)}"/></g>`;
+    const ink=s.separate?color('Inner'):s.ink;
+    return `<g transform="translate(${x} ${y})"><path fill-rule="evenodd" fill="${color('Outer')}" d="${ring}"/>${coreMark(s.core,which,color('Inner'),s.bg,ink)}</g>`;
   }
   function finder(n,x,y) {
     return (x<7 && y<7) || (x>=n-7 && y<7) || (x<7 && y>=n-7);
   }
-  function drawCells(modules,style,sample=false) {
+  function drawCells(modules,style,sample=false,fit=null) {
     const n=modules.length, gap=Math.round(style.gap/2), size=100-2*gap;
     const {shape}=style;
-    const check=(x,y)=>modules[y]?.[x] && (sample || !finder(n,x,y));
+    const check=(x,y)=>modules[y]?.[x] && (!fit||fit[y*n+x]===100) && (sample || !finder(n,x,y));
     let path='';
     for (let y=0;y<n;y++) for (let x=0;x<n;x++) {
-      if (!check(x,y)) continue;
+      if(!modules[y][x]||(!sample&&finder(n,x,y))) continue;
+      if(fit&&fit[y*n+x]!==100) {
+        if(fit[y*n+x]===0) continue;
+        const side=Math.min(fit[y*n+x],size),off=(100-side)/2;
+        path+=pathRect(x*100+off,y*100+off,side,side,Math.round(side*.46));
+        continue;
+      }
       const X=x*100+gap,Y=y*100+gap;
       const r=Math.min(style.radius, size/2);
       if (shape==='square' || (!sample && (x===6 || y===6))) {
@@ -119,15 +140,16 @@
       const y=ty?(band+rim)/2:w+(band-rim)/2;
       svg+=label(s.caption.trim(),w/2,y,w*(tag?.71:.87),band*.48,line?s.frameColor:s.textColor);
     }
-    svg+=`<g transform="translate(${pad+rim} ${pad+rim+ty})"><path fill="url(#ink)" d="${drawCells(cells,s)}"/>`;
+    if(Q.social[s.logo]) svg+='<metadata>Icon: Font Awesome Free 6.7.2 by Fonticons, Inc. · CC BY 4.0 · https://fontawesome.com · https://creativecommons.org/licenses/by/4.0/ · scaled and recolored</metadata>';
+    svg+=`<g transform="translate(${pad+rim} ${pad+rim+ty})"><path fill="url(#ink)" d="${drawCells(cells,s,false,art?.fit)}"/>`;
     svg+=eye(0,0,0,s)+eye(n-700,0,1,s)+eye(0,n-700,2,s)+(art?art.svg:logo(s,n))+'</g></svg>';
     if (uid!=='ink') svg=svg.replaceAll('#ink)','#'+uid+')').replace('id="ink"','id="'+uid+'"');
     const ink=[s.ink];
     if (s.gradient!=='solid') ink.push(s.end);
     if (s.separate) ink.push(s.outer,s.inner,...s.individual?[s.trOuter,s.trInner,s.blOuter,s.blInner]:[]);
-    return {svg,ecc,count,width,height,mask:art?.mask,gridWidth:n/w,gridTop:(pad+rim+ty)/w,
+    return {svg,ecc,count,width,height,mask:art?.mask,omitted:art?.omitted||0,protectedCount:art?.protectedCount||0,gridWidth:n/w,gridTop:(pad+rim+ty)/w,
       contrast:Math.min(...ink.map(c=>Q.contrast(c,s.bg)))};
   }
-  Object.assign(Q,{render,eyePath,drawCells,logos,label});
+  Object.assign(Q,{render,eyePath,coreMark,drawCells,logos,label});
 })();
 
