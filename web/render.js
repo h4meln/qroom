@@ -101,9 +101,9 @@
       `<g transform="translate(${mark} ${mark}) scale(${side/24})" color="${s.logoColor}" fill="${s.logoColor}">${logos[s.logo]}</g>`;
     return `<g transform="translate(${offset} ${offset})" fill="${s.plateColor}">${rect(0,0,span,span,r)}${content}</g>`;
   }
-  function render(payload,s,width=1024,uid='ink') {
+  function render(payload,s,width=1024,uid='ink',art=null) {
     const ecc=s.logo==='none'?s.ecc:'H';
-    const cells=Q.matrix(payload,ecc), count=cells.length,n=count*100, pad=s.border*100;
+    const cells=art?.cells||Q.matrix(payload,ecc), count=cells.length,n=count*100, pad=s.border*100;
     const frame=s.frame, stripe=['top','bottom','tag','line'].includes(frame);
     const line=frame==='line', tag=frame==='tag';
     const rim=['none','tag','line'].includes(frame)?0:Math.round((n+2*pad)*.032);
@@ -120,13 +120,14 @@
       svg+=label(s.caption.trim(),w/2,y,w*(tag?.71:.87),band*.48,line?s.frameColor:s.textColor);
     }
     svg+=`<g transform="translate(${pad+rim} ${pad+rim+ty})"><path fill="url(#ink)" d="${drawCells(cells,s)}"/>`;
-    svg+=eye(0,0,0,s)+eye(n-700,0,1,s)+eye(0,n-700,2,s)+logo(s,n)+'</g></svg>';
+    svg+=eye(0,0,0,s)+eye(n-700,0,1,s)+eye(0,n-700,2,s)+(art?art.svg:logo(s,n))+'</g></svg>';
     if (uid!=='ink') svg=svg.replaceAll('#ink)','#'+uid+')').replace('id="ink"','id="'+uid+'"');
     const ink=[s.ink];
     if (s.gradient!=='solid') ink.push(s.end);
     if (s.separate) ink.push(s.outer,s.inner,...s.individual?[s.trOuter,s.trInner,s.blOuter,s.blInner]:[]);
-    return {svg,ecc,count,width,height,contrast:Math.min(...ink.map(c=>Q.contrast(c,s.bg)))};
+    return {svg,ecc,count,width,height,mask:art?.mask,gridWidth:n/w,gridTop:(pad+rim+ty)/w,
+      contrast:Math.min(...ink.map(c=>Q.contrast(c,s.bg)))};
   }
-  Object.assign(Q,{render,eyePath,drawCells,logos});
+  Object.assign(Q,{render,eyePath,drawCells,logos,label});
 })();
 

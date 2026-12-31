@@ -8,6 +8,7 @@
   <title>qroom · Crea il tuo QR</title>
   <link rel="icon" href="web/mark.svg">
   <link rel="stylesheet" href="web/style.css">
+  <link rel="stylesheet" href="web/studio.css">
   <script defer src="web/vendor/qrcode.js"></script>
   <script defer src="web/vendor/jsQR.js"></script>
   <script defer src="web/letters.js"></script>
@@ -16,6 +17,8 @@
   <script defer src="web/icons.js"></script>
   <script defer src="web/controls.js"></script>
   <script defer src="web/files.js"></script>
+  <script defer src="web/art.js"></script>
+  <script defer src="web/studio.js"></script>
   <script defer src="web/app.js"></script>
 </head>
 <body>
@@ -48,7 +51,7 @@
         <div id="fields" class="fields"></div>
       </section>
       <section class="panel design" aria-label="Personalizzazione">
-        <div class="row"><h2>Personalizza</h2><button class="plain accent" data-action="shuffle" title="Combina forme e colori casuali"><i data-icon="dice"></i>Sorprendimi</button></div>
+        <div class="row"><h2>Personalizza</h2><div class="creative"><button class="studio-link" data-action="studio"><i data-icon="studio"></i>Studio logo</button><button class="plain accent" data-action="shuffle" title="Combina forme e colori casuali" aria-label="Sorprendimi"><i data-icon="dice"></i><span>Sorprendimi</span></button></div></div>
         <div id="tabs" role="group" aria-label="Strumenti di personalizzazione"></div>
         <div id="tools"></div>
       </section>
@@ -77,11 +80,12 @@
     </div>
   </main>
   <input type="file" id="import" accept=".json,application/json" hidden>
-  <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
+  <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
   <dialog id="dialog" aria-labelledby="modalTitle">
     <div class="row"><h2 id="modalTitle"></h2><button class="plain icon-btn" data-action="close" aria-label="Chiudi"><i data-icon="x"></i></button></div>
     <div id="modal"></div>
   </dialog>
+  <dialog id="studio" aria-labelledby="studioTitle"></dialog>
   <div id="toast" role="status" hidden></div>
 </body>
 </html>

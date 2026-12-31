@@ -95,14 +95,17 @@
       }
     }
     if (tab==='logo') {
-      html=`<button class="drop" id="drop" data-action="logo">${s.logo==='custom'?'<img alt="" id="customLogo">':icon('upload')}${s.logo==='custom'?'Sostituisci logo':'Carica o trascina un logo'}<span class="help">PNG, JPG o WebP fino a 5 MB</span></button>`+
+      html=`<div class="logo-actions"><button class="drop" id="drop" data-action="logo">${s.logo==='custom'?'<img alt="" id="customLogo">':icon('upload')}${s.logo==='custom'?'Sostituisci logo':'Carica o trascina'}<span class="help">PNG, JPG, SVG, WebP · 5 MB</span></button><button class="studio-open" data-action="studio">${icon('studio')}Apri Studio logo<span>Ritaglio, sagoma e impronta</span></button></div>`+
         group('Simboli',choose('logo','none',icon('blank'),'Senza logo')+Object.entries(Q.logos).map(([key,path])=>
           choose('logo',key,`<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">${path}</svg>`)).join(''),'logos');
       if (s.logo!=='none') {
-        html+=range('logoSize','Dimensione centrale')+segment('plate','Base del logo',['square','round','circle'])+
-          duo(color('plateColor','Sfondo del logo'),s.logo==='custom'?'':color('logoColor','Simbolo'));
+        const mode={center:'Centro',imprint:'Impronta',both:'Fusione'}[s.artMode];
+        html+=`<div class="row"><strong>${mode}</strong><button class="plain accent" data-key="logo" data-val="none">Rimuovi logo</button></div>`;
+        if(s.artMode!=='imprint') html+=range('logoSize','Dimensione centrale');
+        if(s.artMode!=='center') html+=range('strength','Intensità impronta');
+        if(s.artMode!=='imprint') html+=duo(s.plate!=='clear'?color('plateColor','Sfondo del logo'):'',Q.logos[s.logo]||s.logo==='type'||s.tint?color('logoColor','Simbolo'):'');
       }
-      html+='<p class="help">Con un logo, qroom attiva automaticamente la correzione H. Mantieni il simbolo piccolo per facilitare la lettura.</p>';
+      html+='<p class="help">Con un logo la correzione passa a H. In Studio logo puoi provare tre condizioni di lettura e cercare la dimensione più grande che supera i test.</p>';
     }
     if (tab==='frame') {
       html=group('Tipo di cornice',Q.choices.frame.map(v=>choose('frame',v,thumb(v)+titles[v])).join(''),'frames');

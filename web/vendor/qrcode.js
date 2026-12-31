@@ -40,7 +40,9 @@ var qrcode = function() {
 
     var _this = {};
 
-    var makeImpl = function(test, maskPattern) {
+    // qroom: remember function cells before the data mapping step.
+    var reserved;
+    var makeImpl = function(test, maskPattern, capture) {
 
       _moduleCount = _typeNumber * 4 + 17;
       _modules = function(moduleCount) {
@@ -69,6 +71,9 @@ var qrcode = function() {
         _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
       }
 
+      if (capture) reserved = _modules.map(function(row) {
+        return row.map(function(cell) { return cell != null; });
+      });
       mapData(_dataCache, maskPattern);
     };
 
@@ -421,7 +426,8 @@ var qrcode = function() {
       return _moduleCount;
     };
 
-    _this.make = function() {
+    // qroom: optional standard mask and minimum version for artwork.
+    _this.make = function(mask, minimum) {
       if (_typeNumber < 1) {
         var typeNumber = 1;
 
@@ -446,9 +452,13 @@ var qrcode = function() {
           }
         }
 
-        _typeNumber = typeNumber;
+        _typeNumber = Math.max(typeNumber, minimum || 1);
       }
 
+      if (Number.isInteger(mask) && mask >= 0 && mask < 8) {
+        makeImpl(false, mask, mask === 0);
+        return { cells: _modules, reserved: reserved };
+      }
       makeImpl(false, getBestMaskPattern() );
     };
 

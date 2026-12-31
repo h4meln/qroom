@@ -1,6 +1,15 @@
 /* Icone dell'interfaccia, disegnate su griglia 24 × 24. */
 (() => {
   const paths={
+    studio:'M4 3v14q0 3 3 3h14M3 5h14q3 0 3 3v13M7 17l5-5 5 5m-2-8h.1',
+    move:'M12 2v20M2 12h20m-13-7 3-3 3 3m4 4 3 3-3 3m-14-6-3 3 3 3m4 4 3 3 3-3',
+    focus:'M12 2v5m0 10v5M2 12h5m10 0h5M4 12a8 8 0 1 1 16 0 8 8 0 1 1-16 0Z',
+    spark:'m10 4 2.4 6.6L19 13l-6.6 2.4L10 22l-2.4-6.6L1 13l6.6-2.4ZM19 2v6m-3-3h6',
+    crop:'M6 2v14q0 2 2 2h14M2 6h14q2 0 2 2v14',
+    flip:'M12 2v20M3 18h6V6Zm18 0h-6V6Z',
+    layers:'m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5',
+    scan:'M12 2a10 10 0 1 1-10 10',
+    loupe:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10h6m-3-3v6',
     folder:'M3 19V5q0-2 2-2h5l2 3h7q2 0 2 2v2M3 19l3-9h16l-3 10H4Z',
     save:'M5 3h11l5 5v11q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM7 3v6h9V3M7 21v-8h10v8',
     help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9.1 9a3 3 0 1 1 4.7 2.45Q12 12.6 12 14m0 3h.01',

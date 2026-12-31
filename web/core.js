@@ -25,7 +25,10 @@
     ink:'#15213D', end:'#5135CE', bg:'#FFFFFF', gradient:'solid', angle:45,
     separate:false, outer:'#15213D', inner:'#15213D',
     individual:false, trOuter:'#15213D', trInner:'#15213D', blOuter:'#15213D', blInner:'#15213D',
-    logo:'none', image:'', logoSize:17, plate:'round', logoColor:'#15213D', plateColor:'#FFFFFF',
+    logo:'none', image:'', logoSize:24, plate:'round', logoColor:'#15213D', plateColor:'#FFFFFF',
+    artMode:'center', logoX:0, logoY:0, logoRatio:100, logoPad:10, strokeWidth:0, strokeColor:'#5745E8',
+    fit:'contain', zoom:100, rotation:0, panX:0, panY:0, flip:false, trim:false, cut:false,
+    tolerance:30, tint:false, initials:'QR', printSize:92, strength:70, detail:'normal', mask:'auto',
     frame:'none', caption:'SCANSIONAMI', frameColor:'#15213D', textColor:'#FFFFFF',
     border:4, ecc:'M'
   };
@@ -34,11 +37,17 @@
     eye:['square','soft','round','circle','leaf','petal'],
     core:['square','soft','round','circle','leaf','petal'],
     gradient:['solid','linear','radial'], ecc:['L','M','Q','H'],
-    logo:['none','custom','heart','star','wifi','link','bolt','globe','coffee','music'],
-    plate:['square','round','circle'], frame:['none','edge','bottom','top','tag','line'],
+    logo:['none','custom','heart','star','wifi','link','bolt','globe','coffee','music','bloom','summit','sunset','type'],
+    plate:['square','round','circle','hex','diamond','flower','heart','outline','clear'],
+    artMode:['center','imprint','both'],fit:['contain','cover'],detail:['normal','fine'],
+    mask:['auto','0','1','2','3','4','5','6','7'],
+    frame:['none','edge','bottom','top','tag','line'],
     security:['WPA','WEP','nopass']
   };
-  const limits = {gap:[0,20],radius:[6,48],angle:[0,360],logoSize:[10,21],border:[4,12]};
+  const limits = {gap:[0,20],radius:[6,48],angle:[0,360],logoSize:[8,42],border:[4,12],
+    logoX:[-20,20],logoY:[-20,20],logoRatio:[50,280],logoPad:[0,28],strokeWidth:[0,9],
+    zoom:[30,400],rotation:[-180,180],panX:[-100,100],panY:[-100,100],tolerance:[0,110],
+    printSize:[35,100],strength:[15,100]};
   const colors = Object.keys(base).filter(k => String(base[k]).startsWith('#'));
   const formats = ['png','svg','jpg'];
   const sizes = [512,1024,1536,2048,3072,4096];
@@ -64,19 +73,20 @@
       if (colors.includes(k) && !/^#[a-fA-F0-9]{6}$/.test(v)) invalid();
       if (k === 'image') {
         if (v && (v.length>3000000 || !/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(v))) invalid();
-      } else if (typeof v === 'string' && (v.length>(k==='caption'?36:5000) || /[\u0000]/.test(v))) invalid();
+      } else if (typeof v === 'string' && (v.length>(k==='caption'?36:k==='initials'?3:5000) || /[\u0000]/.test(v))) invalid();
       out[k] = v;
     }
     return out;
   }
   function loadProject(data, current) {
-    if (!data || !['qroom/1','qroom-style/1'].includes(data.schema) || !data.style)
+    if (!data || !['qroom/1','qroom-style/1','qroom/2','qroom-style/2'].includes(data.schema) || !data.style)
       fail('Scegli un progetto o uno stile di qroom.');
     const style = readFields(data.style,base);
     if (style.logo==='custom' && !style.image) fail('Il logo del progetto è mancante.');
-    if (data.schema==='qroom-style/1') return {...current,style};
+    if (data.schema.endsWith('/1') && style.plate==='circle') style.logoPad=16;
+    if (data.schema.startsWith('qroom-style/')) return {...current,style};
     const out = blank();
-    if (!Object.hasOwn(types,data.kind) || !data.fields || !formats.includes(data.format) ||
+    if (typeof data.kind!=='string' || !Object.hasOwn(types,data.kind) || !data.fields || !formats.includes(data.format) ||
         !sizes.includes(data.size)) fail('Il progetto è incompleto.');
     out.kind = data.kind;
     out.fields[out.kind] = readFields(data.fields, types[out.kind]);
@@ -85,10 +95,10 @@
   function saveProject(state, styleOnly=false) {
     const {style,kind,fields,format,size} = state;
     const clean = {...style, image:style.logo==='custom'?style.image:''};
-    if (styleOnly) return {schema:'qroom-style/1',style:clean};
+    if (styleOnly) return {schema:'qroom-style/2',style:clean};
     const active = {...fields[kind]};
     if (kind==='wifi' && active.security==='nopass') active.password = '';
-    return {schema:'qroom/1',kind,fields:active,style:clean,format,size};
+    return {schema:'qroom/2',kind,fields:active,style:clean,format,size};
   }
 
   function url(raw) {

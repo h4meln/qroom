@@ -2,6 +2,24 @@
 
 **[Apri qroom](https://h4meln.github.io/qroom/)** per creare QR statici personalizzati. Il browser genera l’immagine e prova a rileggerla sul tuo dispositivo. Non servono un account, un server di generazione o un abbonamento.
 
+**[Prova Studio logo con un esempio](https://h4meln.github.io/qroom/#fusione)**. Il QR dimostrativo contiene il link a qroom. Per usarlo con il tuo sito, premi **Applica** e sostituisci l’indirizzo.
+
+## Studio logo
+
+Carica, trascina o incolla un’immagine, scegli un simbolo o scrivi fino a tre iniziali. Prova le tre composizioni con lo stesso contenuto.
+
+| Composizione | Cosa puoi fare |
+| --- | --- |
+| Centro | Trascina il logo sul QR. Seleziona la lente per ingrandire il ritaglio, applica una forma o scegli **Sagoma** per seguire la trasparenza. |
+| Impronta | Distribuisci il disegno sulla trama del codice e regola ampiezza, intensità e densità. |
+| Fusione | Combina un logo centrale con la sua impronta su tutto il codice. |
+
+**Trama → Auto** confronta otto matrici valide dello stesso QR e sceglie quella che si avvicina di più ai toni dell’immagine. Puoi anche scegliere una delle otto trame a mano.
+
+Con un logo, qroom attiva la correzione H. **Trova misura** prova il logo dal 42% all’8% a passi di due punti percentuali e si ferma alla prima misura leggibile in tre simulazioni. La fotocamera e la stampa possono dare risultati diversi.
+
+Sono accettati PNG, JPG, WebP e SVG autonomi fino a 5 MB. Il browser converte le immagini caricate in PNG con lato massimo di 640 px, inclusi gli SVG. Per i disegni importati, l’SVG esportato contiene quindi un’immagine incorporata. I moduli del QR restano vettoriali.
+
 ## Crea un QR
 
 1. Sostituisci l’indirizzo di esempio con il tuo oppure seleziona Testo, Wi-Fi, Contatto, E-mail o SMS.
@@ -15,7 +33,7 @@ Il QR contiene i dati scelti e resta utilizzabile anche se qroom viene spento. U
 
 **Salva progetto** crea un JSON con il contenuto attivo e il design. **Salva solo lo stile** conserva il design, compresi il logo e la scritta della cornice, ed esclude il contenuto codificato. Puoi riaprire entrambi i file con **Apri**.
 
-I progetti restano in memoria fino alla chiusura o al ricaricamento della scheda. Salvali prima di uscire. Chi possiede il QR o il progetto completo può leggerne i dati, inclusa un’eventuale password Wi-Fi.
+I progetti restano in memoria fino alla chiusura o al ricaricamento della scheda. Salvali prima di uscire. Chi possiede il QR o il progetto completo può leggerne i dati, inclusa un’eventuale password Wi-Fi. Il JSON di progetto o stile con un logo personalizzato include anche l'immagine ridimensionata prima del ritaglio. Puoi aprire i progetti della versione precedente in questa versione.
 
 ## Usa una copia personale
 
@@ -25,6 +43,6 @@ Per pubblicare una copia su GitHub Pages, crea un fork e apri **Settings → Pag
 
 ## Componenti inclusi
 
-- [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) di Kazuhiko Arase per la matrice QR · [MIT](web/vendor/qrcode-LICENSE.txt).
+- [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) di Kazuhiko Arase per la matrice QR · [MIT](web/vendor/qrcode-LICENSE.txt). La copia di qroom espone le otto maschere, i moduli riservati e la versione minima.
 - [jsQR 1.4.0](https://github.com/cozmo/jsQR) per la verifica di lettura · [Apache 2.0](web/vendor/jsQR-LICENSE.txt).
 - [Inter](https://github.com/rsms/inter) per l’interfaccia e i tracciati delle didascalie · [SIL Open Font License 1.1](Inter-OFL.txt).
