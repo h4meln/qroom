@@ -60,12 +60,20 @@ body:has(#studio[open]){overflow:hidden}
 .lab-symbols button,.lab-shapes button,.lab-masks button{padding:0;min-height:45px}
 .lab-symbols button svg{width:25px;height:25px}
 .lab-symbols b{font-size:1.17rem;letter-spacing:-.05em}
-.choices.eyes{grid-template-columns:repeat(7,minmax(0,1fr))}
+.choices.eyes{grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}
+.choices.eyes button{min-height:44px;padding:7px 0}
+.choices.eyes svg{width:24px;height:24px}
+.choices.social-eyes svg{width:33px;height:33px}
 .choices.socials button{min-height:48px}
 .choices.socials svg{width:26px;height:26px}
-.chat-eyes{width:100%;color:#085742;gap:10px}
-.chat-eyes svg:first-child{width:26px;height:26px}
-.chat-eyes[aria-pressed=true]{color:#064d3c;background:#ebfaf3;border-color:#1a946c}
+.suggestion{background:#f6f6fc;border:1px solid #e6e5f6;padding:10px 13px 13px;border-radius:13px}
+.suggestion .row{margin-bottom:9px}
+.suggestion .row button{font-size:.81rem;min-height:31px;background:var(--accent);border:0;color:white;padding:0 10px}
+.suggestion .duo{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.suggestion .duo button{min-height:49px;padding:0 4px;gap:7px}
+.suggestion .duo svg:first-child,.suggestion i{width:28px;height:28px;border-radius:7px}
+.suggestion button svg:last-child{width:15px;height:15px}
+.suggestion i{display:inline-block}
 .lab-audit .row{flex-wrap:wrap;gap:4px 8px}
 #maskInfo{white-space:nowrap}
 .lab-shapes{grid-template-columns:repeat(3,1fr)}
@@ -109,7 +117,10 @@ body:has(#studio[open]){overflow:hidden}
   .lab-upload{min-height:64px}.lab-symbols button{min-height:39px}
 }
 @media(max-width:540px){
-  .choices.eyes{gap:4px}
+  .choices.eyes{gap:5px;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .suggestion{padding:9px}
+  .suggestion .duo button{font-size:.8rem;gap:4px}
+  .suggestion .duo svg:first-child,.suggestion i{width:23px;height:23px}
   .choices.eyes svg{width:21px;height:21px}
   .studio-link{font-size:.8125rem;gap:5px;padding:0 8px}.creative{gap:1px}.creative svg{width:17px}
   .logo-actions{gap:8px}.logo-actions button{padding:10px 6px;font-size:.83rem}.logo-actions span{font-size:.76rem}

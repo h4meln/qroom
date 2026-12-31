@@ -1,6 +1,8 @@
 /* Icone dell'interfaccia, disegnate su griglia 24 × 24. */
 (() => {
   const paths={
+    edit:'m4 16 13-13 4 4L8 20l-5 1ZM14 6l4 4',
+    trash:'M3 6h18M9 6V3h6v3M5 6l1 14h12l1-14M10 10v6m4-6v6',
     studio:'M4 3v14q0 3 3 3h14M3 5h14q3 0 3 3v13M7 17l5-5 5 5m-2-8h.1',
     move:'M12 2v20M2 12h20m-13-7 3-3 3 3m4 4 3 3-3 3m-14-6-3 3 3 3m4 4 3 3 3-3',
     focus:'M12 2v5m0 10v5M2 12h5m10 0h5M4 12a8 8 0 1 1 16 0 8 8 0 1 1-16 0Z',

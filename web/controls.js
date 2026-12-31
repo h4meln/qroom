@@ -9,7 +9,9 @@
   };
   const tabs={style:['Stile','style'],color:['Colori','paint'],logo:['Logo','image'],frame:['Cornice','frame'],advanced:['Opzioni','sliders']};
   const titles={
-    bubble:'Fumetto',handset:'Cornetta',contour:'Incastro',grid:'A griglia',off:'Sovrapposto',
+    bubble:'Fumetto',handset:'Cornetta con disco',receiver:'Cornetta',camera:'Fotocamera',lens:'Obiettivo',screen:'Schermo',
+    letterF:'Facebook',plane:'Aeroplano',play:'Riproduci',note:'Nota',inMark:'LinkedIn',cross:'X',waves:'Onde',
+    pad:'Controller',pin:'Pinterest',loop:'Threads',contour:'Incastro',grid:'A griglia',off:'Sovrapposto',
     brand:'Originale',ink:'Come il QR',custom:'A scelta',
     square:'Quadrato',soft:'Morbido',round:'Arrotondato',circle:'Cerchio',leaf:'Foglia',petal:'Petalo',
     dots:'Punti',fluid:'Fluido',horizontal:'Orizzontale',vertical:'Verticale',
@@ -40,6 +42,7 @@
         '<label class="toggle"><input type="checkbox" data-field="hidden">Rete nascosta</label><p class="help">Chiunque legga il QR potrà vedere i dati della rete.</p>'
     };
     $('fields').innerHTML=options[kind];
+    $('rememberRow').hidden=kind!=='wifi'||f.security==='nopass';
     for (const el of $('fields').querySelectorAll('[data-field]'))
       el[el.type==='checkbox'?'checked':'value']=f[el.dataset.field];
   }
@@ -57,12 +60,19 @@
     return Object.entries(Q.social).map(([key,item])=>button('logo',key,
       `<svg aria-hidden="true" viewBox="0 0 24 24">${Q.socialMark(key,'brand',Q.base,prefix+key)}</svg>`,item.title)).join('');
   }
-  function chatButton(s,studio=false) {
-    const active=s.eye==='bubble'&&s.core==='handset';
-    const ring=Q.eyePath('bubble',0,0)+Q.eyePath('bubble',100,0);
-    return `<button data-${studio?'cmd':'action'}="chatEyes" class="chat-eyes" ${press(active)}>
-      <svg viewBox="0 0 700 700" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${ring}"/>${Q.coreMark('handset',0,'currentColor','#FFFFFF')}</svg>
-      Angoli WhatsApp${active?icon('check'):''}</button>`;
+  const same=(s,part)=>Object.keys(part).every(k=>s[k]===part[k]);
+  function cornerTile(key) {
+    const {colors:{ink},corners:{eye,core}}=Q.themes[key];
+    return `<svg viewBox="0 0 700 700" aria-hidden="true"><path fill="${ink}" fill-rule="evenodd" d="${Q.eyePath(eye,0,0)+Q.eyePath(eye,100,0)}"/>${Q.coreMark(core,0,ink,'#FFFFFF',ink)}</svg>`;
+  }
+  function suggestion(s) {
+    const key=s.logo,t=Q.themes[key];
+    if(!t) return '';
+    const name=Q.social[key].title, eyes=same(s,t.corners),colors=same(s,t.colors);
+    const c=t.colors, ramp=[c.ink,...c.threeTone?[c.mid]:[],c.end].join(',');
+    const choose=(part,label,body,on)=>`<button data-theme="${key}" data-part="${part}" aria-label="${label} ${name}" ${press(on)}>${body}${label}${on?icon('check'):''}</button>`;
+    return `<div class="suggestion"><div class="row"><strong>Tema ${name}</strong>${choose('all','Applica tutto','',eyes&&colors)}</div>
+      <div class="duo">${choose('corners','Angoli',cornerTile(key),eyes)}${choose('colors','Colori',`<i style="background:linear-gradient(115deg,${ramp})"></i>`,colors)}</div></div>`;
   }
   function thumb(v) {
     const y=v==='top'?9:1;
@@ -88,7 +98,9 @@
         return `<button data-preset="${i}" style="--sample:${bg}" aria-label="${name}" title="${name}" ${press(on)}>${samples[i]}${on?'<span class="selected">'+icon('check')+'</span>':''}</button>`;
       }).join('');
       html=group('Stili pronti',tiles,'choices presets')+options('shape','Forma dei moduli')+options('eye','Forma degli angoli')+
-        options('core','Centro degli angoli')+chatButton(s);
+        options('core','Centro degli angoli')+
+        group('Angoli social',Object.keys(Q.themes).map(key=>`<button data-theme="${key}" data-part="corners"
+          title="Angoli ${Q.social[key].title}" aria-label="Angoli ${Q.social[key].title}" ${press(same(s,Q.themes[key].corners))}>${cornerTile(key)}</button>`).join(''),'choices social-eyes');
       if(!['horizontal','vertical'].includes(s.shape)) html+=`<details><summary>Dettagli delle forme</summary><div>
         ${['round','fluid'].includes(s.shape)?range('radius','Arrotondamento'):''}
         ${['square','round','dots'].includes(s.shape)?range('gap','Spazio tra i moduli'):''}</div></details>`;
@@ -98,6 +110,7 @@
         duo(color('ink',s.gradient==='solid'?'Codice':'Inizio'),s.gradient==='solid'?color('bg','Sfondo'):color('end','Fine'))+
         group('Colori rapidi',swatches.map(c=>`<button title="${c}" aria-label="Usa ${c}" data-swatch="${c}" style="--swatch:${c}"></button>`).join(''),'palette')+
         (s.gradient!=='solid'?duo(color('bg','Sfondo'),s.gradient==='linear'?range('angle','Angolo','°'):''):'')+
+        (s.gradient!=='solid'?toggle('threeTone','Sfumatura a tre colori')+(s.threeTone?color('mid','Colore intermedio'):''):'')+
         toggle('separate','Colori personalizzati per gli angoli');
       if (s.separate) {
         html+=toggle('individual','Regola ogni angolo separatamente');
@@ -111,7 +124,7 @@
     if (tab==='logo') {
       html=`<div class="logo-actions"><button class="drop" id="drop" data-action="logo">${s.logo==='custom'?'<img alt="" id="customLogo">':icon('upload')}${s.logo==='custom'?'Sostituisci logo':'Carica o trascina'}<span class="help">PNG, JPG, SVG, WebP · 5 MB</span></button><button class="studio-open" data-action="studio">${icon('studio')}Apri Studio logo<span>Ritaglio, sagoma e impronta</span></button></div>`+
         group('Social',socialTiles('main-',choose),'choices socials',Q.social[s.logo]?.title)+
-        (s.logo==='whatsapp'?chatButton(s):'')+
+        suggestion(s)+
         group('Simboli',choose('logo','none',icon('blank'),'Senza logo')+Object.entries(Q.logos).map(([key,path])=>
           choose('logo',key,`<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">${path}</svg>`)).join(''),'logos');
       if (s.logo!=='none') {
@@ -158,5 +171,5 @@
     $('size').disabled=state.format==='svg';
     if (state.format==='svg') $('size').innerHTML='<option>Vettoriale</option>';
   }
-  Object.assign(Q,{showFormats,showFields,showTools,names,chatButton,socialTiles,titles});
+  Object.assign(Q,{showFormats,showFields,showTools,names,suggestion,socialTiles,titles});
 })();

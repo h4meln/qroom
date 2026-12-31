@@ -47,9 +47,11 @@
     }
     return checks;
   }
-  function launch(payload,initial,apply) {
-    let s={...initial}, pane='source', tool=s.artMode==='imprint'?'crop':'move';
-    let ticket=0, timer, objectURL, drag, drawing, image=s.image, finding=false, fileTicket=0, lens=false;
+  function launch(payload,initial,apply,{resume,onDraft,onCancel,summary}={}) {
+    let s={...resume?.style||initial}, pane=resume?.pane||'source', tool=resume?.tool||(s.artMode==='imprint'?'crop':'move');
+    let ticket=0, timer, objectURL, drag, drawing, image=resume?.image||s.image, finding=false, fileTicket=0, lens=false;
+    let applied=false;
+    const remember=()=>onDraft?.({style:{...s},pane,tool,image});
     const controller=new AbortController();
     const on=(target,name,fn,opts={})=>target.addEventListener(name,fn,{...opts,signal:controller.signal});
     const b=(key,value,body=names[value],name=names[value],current=s[key])=>
@@ -64,7 +66,7 @@
     const toggle=(key,name)=>`<label class="toggle"><input data-prop="${key}" type="checkbox" ${s[key]?'checked':''}>${name}</label>`;
     const color=(key,title)=>`<label class="color-chip"><input type="color" data-prop="${key}" value="${s[key]}">${title}</label>`;
     const hint=text=>`<p class="help">${text}</p>`;
-    win.innerHTML=`<div class="lab-top row"><h2 id="studioTitle">${icon('studio')} Studio logo</h2>
+    win.innerHTML=`<div class="lab-top row"><h2 id="studioTitle">${icon('studio')} Studio logo</h2><span id="draftStatus"></span>
       <button class="plain icon-btn" data-cmd="cancel" aria-label="Chiudi Studio logo">${icon('x')}</button></div>
       <div class="lab-body">
         <section class="lab-view" aria-label="Composizione">
@@ -87,6 +89,7 @@
       ${action('cancel','Annulla','','secondary')}<button id="applyLogo" class="primary" data-cmd="apply" disabled>${icon('check')}Applica</button></div>
       <input id="studioFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>`;
     const proof=$('proof'), panel=$('labPanel');
+    $('draftStatus').textContent=summary?.()||'';
     function magnify() {
       const button=win.querySelector('.lab-lens');
       button.hidden=s.artMode==='imprint';
@@ -139,7 +142,7 @@
         const icons=[...Object.keys(Q.marks),'type',...Object.keys(Q.logos)];
         html+=row('Social',`<div class="lab-symbols">${Q.socialTiles('lab-',b)}</div>`,
           Q.social[s.logo]?`<span class="lab-val">${Q.social[s.logo].title}</span>`:'');
-        if(s.logo==='whatsapp') html+=Q.chatButton(s,true);
+        html+=Q.suggestion(s);
         if(Q.social[s.logo]) {
           html+=sizing+row('Colore dell’icona',segment('socialTone'));
           if(s.socialTone==='custom') html+=color('logoColor','Tinta dell’icona');
@@ -218,7 +221,8 @@
       $('maskInfo').title=d.omitted?'Moduli scuri rimossi per fare spazio al logo':'Correzione degli errori H';
       if(s.logo==='custom') palette(d.colors);
     }
-    async function update(message='') {
+    async function update(message='',record=true) {
+      if(record) remember();
       const token=++ticket;
       const stale=()=>token!==ticket||!win.open;
       clearTimeout(timer);
@@ -295,18 +299,18 @@
       if(!el||el.disabled) return;
       const {cmd,choice:key,option:value,ink}=el.dataset;
       if(cmd==='cancel') {win.close();return;}
-      if(cmd==='apply') {win.close();apply({...s});return;}
+      if(cmd==='apply') {applied=true;win.close();apply({...s});return;}
       if(cmd==='upload') {$('studioFile').click();return;}
-      if(cmd==='lens') {lens=!lens;tool='crop';if(lens) pane='edit';options(true);return;}
+      if(cmd==='lens') {lens=!lens;tool='crop';if(lens) pane='edit';options(true);remember();return;}
       if(cmd==='useImage') {pickLogo('custom');return;}
       if(cmd==='find') {findSize();return;}
-      if(cmd==='chatEyes') Q.toggleChatEyes(s);
+      if(el.dataset.theme) Q.applyTheme(s,el.dataset.theme,el.dataset.part);
       if(cmd==='home') {center();return;}
       if(cmd==='reset') {s={...initial};image=s.image;pane='source';tool='move';}
       if(cmd==='clearCrop') Object.assign(s,{zoom:100,rotation:0,panX:0,panY:0,flip:false,fit:'contain'});
       if(cmd==='tryPrint') {s.artMode='imprint';tool='crop';}
-      if(key==='pane') {pane=value;tool=pane==='edit'||s.artMode==='imprint'?'crop':'move';options(true);return;}
-      if(key==='tool') {tool=value;navigation();return;}
+      if(key==='pane') {pane=value;tool=pane==='edit'||s.artMode==='imprint'?'crop':'move';options(true);remember();return;}
+      if(key==='tool') {tool=value;navigation();remember();return;}
       if(key==='logo') {pickLogo(value);return;}
       if(key==='flip') s.flip=!s.flip;
       else if(key) {
@@ -380,10 +384,11 @@
       ticket++;fileTicket++;clearTimeout(timer);controller.abort();
       if(objectURL) URL.revokeObjectURL(objectURL);
       win.replaceChildren();
+      if(!applied) onCancel?.();
     });
     options();
     win.showModal();
-    update();
+    update('',false);
   }
   Object.assign(Q,{openStudio:launch,freshImage,probe});
 })();

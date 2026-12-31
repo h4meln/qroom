@@ -7,28 +7,31 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>qroom · Crea il tuo QR</title>
   <link rel="icon" href="web/mark.svg">
-  <link rel="stylesheet" href="web/style.css">
-  <link rel="stylesheet" href="web/studio.css">
+  <link rel="stylesheet" href="web/style.css?v=4">
+  <link rel="stylesheet" href="web/studio.css?v=4">
+  <link rel="stylesheet" href="web/workspace.css?v=4">
   <script defer src="web/vendor/qrcode.js"></script>
   <script defer src="web/vendor/jsQR.js"></script>
   <script defer src="web/vendor/social.js"></script>
   <script defer src="web/letters.js"></script>
-  <script defer src="web/core.js"></script>
-  <script defer src="web/render.js"></script>
-  <script defer src="web/icons.js"></script>
-  <script defer src="web/controls.js"></script>
-  <script defer src="web/files.js"></script>
-  <script defer src="web/art.js"></script>
-  <script defer src="web/studio.js"></script>
-  <script defer src="web/app.js"></script>
+  <script defer src="web/core.js?v=4"></script>
+  <script defer src="web/render.js?v=4"></script>
+  <script defer src="web/icons.js?v=4"></script>
+  <script defer src="web/controls.js?v=4"></script>
+  <script defer src="web/files.js?v=4"></script>
+  <script defer src="web/art.js?v=4"></script>
+  <script defer src="web/studio.js?v=4"></script>
+  <script defer src="web/workspace.js?v=4"></script>
+  <script defer src="web/app.js?v=4"></script>
 </head>
 <body>
   <header>
     <div class="wrap bar">
       <div class="brand"><img src="web/mark.svg" alt="" width="34" height="34">qroom</div>
       <nav aria-label="Progetto">
-        <button data-action="open" class="plain" title="Apri un progetto o uno stile" aria-label="Apri un progetto o uno stile"><i data-icon="folder"></i><span>Apri</span></button>
-        <button data-action="save" class="secondary" title="Salva progetto" aria-label="Salva progetto"><i data-icon="save"></i><span>Salva progetto</span></button>
+        <button data-action="workspace" class="library" title="I miei progetti" aria-label="Workspace"><i data-icon="folder"></i><span>Workspace</span></button>
+        <button data-action="newProject" class="new-project" title="Nuovo QR" aria-label="Nuovo QR"><i data-icon="plus"></i><span>Nuovo QR</span></button>
+        <button data-action="save" class="plain icon-btn" title="Importa o esporta un JSON" aria-label="Importa o esporta un JSON"><i data-icon="save"></i></button>
         <span class="divider"></span>
         <button data-action="help" class="plain icon-btn" aria-label="Guida" title="Guida"><i data-icon="help"></i></button>
       </nav>
@@ -36,7 +39,10 @@
   </header>
   <main class="wrap">
     <div class="heading">
-      <h1>Crea il tuo QR</h1>
+      <div class="project-meta">
+        <h1><button data-action="rename" title="Rinomina il progetto" aria-label="Rinomina il progetto"><span id="projectName">Il mio QR</span><i data-icon="edit"></i></button></h1>
+        <button class="plain" data-action="workspace" id="saveState" aria-live="polite">Apertura workspace…</button>
+      </div>
       <div class="actions">
         <button id="undo" data-action="undo" class="plain icon-btn" aria-label="Annulla" title="Annulla" disabled><i data-icon="undo"></i></button>
         <button id="redo" data-action="redo" class="plain icon-btn" aria-label="Ripeti" title="Ripeti" disabled><i data-icon="redo"></i></button>
@@ -50,6 +56,7 @@
         <h2>Contenuto</h2>
         <div id="kinds" class="kinds" role="group" aria-label="Tipo di contenuto"></div>
         <div id="fields" class="fields"></div>
+        <label id="rememberRow" class="toggle" hidden><input type="checkbox" id="rememberWifi">Salva anche la password Wi-Fi su questo browser</label>
       </section>
       <section class="panel design" aria-label="Personalizzazione">
         <div class="row"><h2>Personalizza</h2><div class="creative"><button class="studio-link" data-action="studio"><i data-icon="studio"></i>Studio logo</button><button class="plain accent" data-action="shuffle" title="Combina forme e colori casuali" aria-label="Sorprendimi"><i data-icon="dice"></i><span>Sorprendimi</span></button></div></div>
@@ -87,6 +94,7 @@
     <div id="modal"></div>
   </dialog>
   <dialog id="studio" aria-labelledby="studioTitle"></dialog>
+  <dialog id="library" aria-labelledby="libraryTitle"></dialog>
   <div id="toast" role="status" hidden></div>
 </body>
 </html>

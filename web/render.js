@@ -23,6 +23,11 @@
   }
   function eyePath(style,offset,which) {
     const w=700-2*offset, r=Math.round(w*.43);
+    if(style==='camera') {
+      const shell=pathRect(offset,offset,w,w,offset===0?207:105);
+      return shell+(offset===100?'M520 132a44 44 0 1 1 0 88a44 44 0 1 1 0-88Z':'');
+    }
+    if(style==='screen') return pathRect(offset,offset+16,w,w-32,offset===0?153:61);
     if (style==='bubble') {
       return offset===0 ?
         'M350 0A350 350 0 1 1 178 655L0 700 46 524A350 350 0 0 1 350 0Z':
@@ -41,7 +46,30 @@
     return pathRect(offset,offset,w,w,...radii[style]);
   }
   const receiver='M270 236Q243 239 242 279C242 343 352 460 422 458Q456 456 465 424L465 398Q465 384 452 380L402 361Q390 356 383 366L366 387Q332 371 310 334L331 316Q340 310 335 297L313 247Q309 236 297 236Z';
+  const phone='M265 181 Q201 181 201 245 V304 A195 195 0 0 0 396 499 H455 Q519 499 519 435 V357 Q519 333 495 327 L443 305 Q430 300 420 310 L375 340 Q365 335 360 325 L390 280 Q400 270 395 257 L373 205 Q367 181 343 181Z';
+  // Sagome compatte che conservano la densità del centro dopo la scansione.
+  const symbols={
+    letterF:'M319 496V375H276V318H319V290Q319 218 388 218H430V272H404Q378 272 378 300V318H429L420 375H378V496Z',
+    plane:'M235 337 455 249 415 443 345 391 311 424 307 369ZM312 360 321 394 334 374 417 286Z',
+    play:'M308 270Q299 264 299 278V422Q299 436 310 429L430 358Q443 350 430 342Z',
+    note:'M343 232H393Q399 282 452 287V334Q419 331 393 311V391A76 76 0 1 1 322 315V365A27 27 0 1 0 343 391Z',
+    inMark:'M245 309H291V445H245ZM244 268a24 24 0 1 0 48 0a24 24 0 1 0-48 0ZM318 309H361V327Q376 305 406 305Q457 305 457 365V445H412V368Q412 345 390 345Q363 345 363 375V445H318Z',
+    cross:'M240 235H312L369 312L435 235H462L381 330L468 461H400L335 373L259 461H232L322 355ZM277 255L410 440H431L301 255Z',
+    waves:'M246 299Q350 268 452 321M256 352Q348 327 436 371M268 402Q349 381 418 416',
+    pad:'M265 350a26 34 0 1 0 52 0a26 34 0 1 0-52 0ZM383 350a26 34 0 1 0 52 0a26 34 0 1 0-52 0Z',
+    pin:'M290 469L321 332Q311 298 340 287C382 275 348 339 351 351C353 386 401 371 401 313C401 243 285 257 288 328Q288 346 304 355L296 382C209 355 248 219 358 227C494 231 461 432 362 399L338 386L323 449Z',
+    loop:'M438 290C412 208 246 203 255 355C262 520 473 466 442 373C424 320 301 311 309 367C318 429 389 384 385 327C382 277 335 276 310 303'
+  };
   function coreMark(kind,which,color,bg,ink='#15213D') {
+    if(kind==='receiver') return `<path transform="translate(4 -4)" fill="${color}" d="${phone}"/>`;
+    if(kind==='lens') return `<circle cx="350" cy="350" r="152" fill="${color}"/><circle cx="306" cy="294" r="38" fill="${bg}" opacity=".28"/>`;
+    if(symbols[kind]) {
+      const round=['plane','pin','waves'].includes(kind), stroke=['waves','loop'].includes(kind);
+      const shape=kind==='pad'?'M249 226Q350 184 451 226Q512 304 506 445L429 484 409 458Q350 476 291 458L271 484 194 445Q188 304 249 226Z':
+        round?eyePath('circle',200,which):kind==='play'?pathRect(183,218,334,264,75):pathRect(195,195,310,310,kind==='loop'?122:99);
+      const pen=stroke?`stroke="${bg}" stroke-width="31" stroke-linecap="round" fill="none"`:`fill="${bg}" fill-rule="evenodd"`;
+      return `<path fill="${color}" d="${shape}"/><path ${pen} d="${symbols[kind]}" opacity="${Q.contrast(ink,bg)>=9 ? .31 : .26}"/>`;
+    }
     if(kind==='handset') {
       // La cornetta deve rimanere abbastanza scura anche dopo la conversione in bianco e nero.
       const opacity=Q.contrast(ink,bg)>=9 ? .39 : .30;
@@ -50,11 +78,14 @@
     return `<path fill="${color}" d="${eyePath(kind,200,which)}"/>`;
   }
   function eye(x,y,which,s) {
-    const color=(key)=>!s.separate?'url(#ink)':s.individual&&which?
+    const aligned=!s.separate&&s.gradient!=='solid'&&which!==0;
+    const ref=aligned?'inkEye'+which:'ink';
+    const defs=aligned?`<defs><${s.gradient}Gradient id="${ref}" xlink:href="#ink" gradientTransform="translate(${-x} ${-y})"/></defs>`:'';
+    const color=(key)=>!s.separate?`url(#${ref})`:s.individual&&which?
       s[(which===1?'tr':'bl')+key]:s[key.toLowerCase()];
     const ring=eyePath(s.eye,0,which)+eyePath(s.eye,100,which);
     const ink=s.separate?color('Inner'):s.ink;
-    return `<g transform="translate(${x} ${y})"><path fill-rule="evenodd" fill="${color('Outer')}" d="${ring}"/>${coreMark(s.core,which,color('Inner'),s.bg,ink)}</g>`;
+    return defs+`<g transform="translate(${x} ${y})"><path fill-rule="evenodd" fill="${color('Outer')}" d="${ring}"/>${coreMark(s.core,which,color('Inner'),s.bg,ink)}</g>`;
   }
   function finder(n,x,y) {
     return (x<7 && y<7) || (x>=n-7 && y<7) || (x<7 && y>=n-7);
@@ -99,7 +130,8 @@
     const dim=s.gradient==='radial'?`cx="${n/2}" cy="${n/2}" r="${n*.65}"`:
       `x1="${n*(.5-x)}" y1="${n*(.5-y)}" x2="${n*(.5+x)}" y2="${n*(.5+y)}"`;
     const end=s.gradient==='solid'?s.ink:s.end;
-    return `<defs><${f} ${attrs} ${dim}><stop stop-color="${s.ink}"/><stop offset="1" stop-color="${end}"/></${f}></defs>`;
+    const mid=s.threeTone&&s.gradient!=='solid'?`<stop offset=".48" stop-color="${s.mid}"/>`:'';
+    return `<defs><${f} ${attrs} ${dim}><stop stop-color="${s.ink}"/>${mid}<stop offset="1" stop-color="${end}"/></${f}></defs>`;
   }
   function label(text,x,y,width,height,fill) {
     const {units,letters}=globalThis.QRLetters;
@@ -143,9 +175,10 @@
     if(Q.social[s.logo]) svg+='<metadata>Icon: Font Awesome Free 6.7.2 by Fonticons, Inc. · CC BY 4.0 · https://fontawesome.com · https://creativecommons.org/licenses/by/4.0/ · scaled and recolored</metadata>';
     svg+=`<g transform="translate(${pad+rim} ${pad+rim+ty})"><path fill="url(#ink)" d="${drawCells(cells,s,false,art?.fit)}"/>`;
     svg+=eye(0,0,0,s)+eye(n-700,0,1,s)+eye(0,n-700,2,s)+(art?art.svg:logo(s,n))+'</g></svg>';
-    if (uid!=='ink') svg=svg.replaceAll('#ink)','#'+uid+')').replace('id="ink"','id="'+uid+'"');
+    if (uid!=='ink') svg=svg.replaceAll('#ink','#'+uid).replaceAll('id="ink','id="'+uid);
     const ink=[s.ink];
     if (s.gradient!=='solid') ink.push(s.end);
+    if (s.gradient!=='solid'&&s.threeTone) ink.push(s.mid);
     if (s.separate) ink.push(s.outer,s.inner,...s.individual?[s.trOuter,s.trInner,s.blOuter,s.blInner]:[]);
     return {svg,ecc,count,width,height,mask:art?.mask,omitted:art?.omitted||0,protectedCount:art?.protectedCount||0,gridWidth:n/w,gridTop:(pad+rim+ty)/w,
       contrast:Math.min(...ink.map(c=>Q.contrast(c,s.bg)))};

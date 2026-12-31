@@ -4,7 +4,17 @@
 
 **[Prova Studio logo con un esempio](https://h4meln.github.io/qroom/#fusione)**. Il QR dimostrativo contiene il link a qroom. Per usarlo con il tuo sito, premi **Applica** e sostituisci l’indirizzo.
 
-**[Prova gli angoli WhatsApp e il logo a incastro](https://h4meln.github.io/qroom/#whatsapp)**. La demo iniziale punta alla pagina principale di WhatsApp. Premi **Applica** e inserisci il tuo link in **Contenuto**.
+Prova **[WhatsApp con la cornetta senza disco](https://h4meln.github.io/qroom/#whatsapp)** o **[Instagram con fotocamere e sfumatura](https://h4meln.github.io/qroom/#instagram)**. Le demo iniziano dalla pagina principale del social. Premi **Applica** e inserisci il tuo link in **Contenuto**.
+
+## Workspace
+
+Il primo cambiamento salva il progetto in questo browser. Tocca il titolo per rinominarlo. **Workspace** mostra le miniature, la data dell’ultima modifica e i comandi per aprire, rinominare, duplicare o eliminare un progetto. **Nuovo QR** crea un progetto separato.
+
+Ricaricando la pagina ritrovi il progetto e le modifiche in corso in Studio logo. **Applica** conferma la bozza, **Annulla** la scarta. Le demo aperte tramite link creano progetti separati alla prima modifica. Se due schede modificano la stessa versione, qroom conserva la seconda come copia.
+
+I progetti restano nel browser e nel profilo usati per crearli. Non c’è sincronizzazione tra dispositivi. Le immagini e i dati inseriti nelle schede del progetto sono accessibili a chi usa lo stesso profilo. Le password Wi-Fi vengono escluse dai salvataggi automatici, salvo attivazione della casella dedicata. Se la lasci spenta, reinserisci la password dopo aver riaperto il progetto.
+
+Controlla lo stato di salvataggio sotto il titolo. I dati del sito possono essere rimossi dal browser, soprattutto in navigazione privata. Prima di cambiare dispositivo o cancellare i dati, esporta i progetti importanti.
 
 ## Spazio per il logo
 
@@ -20,7 +30,11 @@ La distanza si misura in percentuale della larghezza di un modulo. In **Forma** 
 
 In **Logo → Social** trovi WhatsApp, Instagram, Facebook, Telegram, YouTube, TikTok, LinkedIn, X, Spotify, Discord, Pinterest e Threads. Puoi usare la tinta proposta, il colore del QR o una tinta a scelta. La selezione di un’icona lascia invariato il contenuto del QR.
 
-In **Stile** combina la forma **Fumetto** con il centro **Cornetta** oppure scegli **Angoli WhatsApp** per applicarli insieme. La cornetta ha un tono vicino al colore del centro per facilitare la lettura. Controlla sempre il risultato nel formato definitivo.
+Ogni icona propone **Angoli**, **Colori** e **Applica tutto**. In **Stile** puoi combinare separatamente il contorno e il centro dei tre angoli. Per WhatsApp scegli **Fumetto** e **Cornetta**. La variante con disco rimane disponibile per i vecchi progetti. Per Instagram prova **Fotocamera** e **Obiettivo**, poi personalizza le tre tinte in **Colori**. Le palette usano toni scuri per conservare contrasto su fondo chiaro.
+
+Altri esempi da aprire direttamente in Studio logo
+
+[Facebook](https://h4meln.github.io/qroom/#facebook) · [Telegram](https://h4meln.github.io/qroom/#telegram) · [YouTube](https://h4meln.github.io/qroom/#youtube) · [TikTok](https://h4meln.github.io/qroom/#tiktok) · [LinkedIn](https://h4meln.github.io/qroom/#linkedin) · [X](https://h4meln.github.io/qroom/#xtwitter) · [Spotify](https://h4meln.github.io/qroom/#spotify) · [Discord](https://h4meln.github.io/qroom/#discord) · [Pinterest](https://h4meln.github.io/qroom/#pinterest) · [Threads](https://h4meln.github.io/qroom/#threads)
 
 ## Studio logo
 
@@ -47,11 +61,11 @@ Sono accettati PNG, JPG, WebP e SVG autonomi fino a 5 MB. Il browser converte le
 
 Il QR contiene i dati scelti e resta utilizzabile anche se qroom viene spento. Un link funziona finché il suo indirizzo è raggiungibile. Per sostituire i dati già codificati devi distribuire una nuova immagine.
 
-## Salva il lavoro
+## Backup e trasferimento
 
-**Salva progetto** crea un JSON con il contenuto attivo e il design. **Salva solo lo stile** conserva il design, compresi il logo e la scritta della cornice, ed esclude il contenuto codificato. Puoi riaprire entrambi i file con **Apri**.
+Da **Workspace → Esporta JSON** puoi salvare una copia del progetto aperto con il contenuto attivo e il design. **Salva solo lo stile** conserva il design, compresi logo e cornice, ed esclude il contenuto codificato. **Importa JSON** apre i progetti in una nuova scheda del workspace e applica gli stili al progetto corrente.
 
-I progetti restano in memoria fino alla chiusura o al ricaricamento della scheda. Salvali prima di uscire. Chi possiede il QR o il progetto completo può leggerne i dati, inclusa un’eventuale password Wi-Fi. Il JSON di progetto o stile con un logo personalizzato include anche l'immagine ridimensionata prima del ritaglio. Puoi aprire i progetti della versione precedente in questa versione.
+Chi possiede il QR o il JSON completo può leggerne i dati, inclusa un’eventuale password Wi-Fi. Il JSON di progetto o stile con un logo personalizzato include anche l'immagine ridimensionata prima del ritaglio. Puoi importare i file delle versioni precedenti.
 
 ## Usa una copia personale
 

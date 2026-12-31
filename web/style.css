@@ -76,7 +76,7 @@ select{appearance:none;padding-right:32px;background-image:url("data:image/svg+x
 .small-text,.help,.privacy{font-size:.83rem;color:var(--muted);font-weight:450;line-height:1.55}
 .small-text{font-variant-numeric:tabular-nums}
 .control input[type=range]{width:100%;display:block;margin:11px 0 0}
-.toggle{display:flex!important;align-items:center;gap:10px;cursor:pointer}
+.toggle:not([hidden]){display:flex;align-items:center;gap:10px;cursor:pointer}
 .toggle input{width:17px;height:17px;margin:0}
 details{border-top:1px solid var(--border);padding-top:15px}
 summary{color:var(--muted)}

@@ -23,7 +23,7 @@
   ];
   const base = {
     shape:'fluid', eye:'round', core:'square', gap:0, radius:30,
-    ink:'#15213D', end:'#5135CE', bg:'#FFFFFF', gradient:'solid', angle:45,
+    ink:'#15213D', end:'#5135CE', mid:'#BE1160', threeTone:false, bg:'#FFFFFF', gradient:'solid', angle:45,
     separate:false, outer:'#15213D', inner:'#15213D',
     individual:false, trOuter:'#15213D', trInner:'#15213D', blOuter:'#15213D', blInner:'#15213D',
     logo:'none', image:'', logoSize:24, plate:'clear', logoColor:'#15213D', plateColor:'#FFFFFF',
@@ -36,8 +36,9 @@
   };
   const choices = {
     shape:['square','round','dots','fluid','horizontal','vertical'],
-    eye:['square','soft','round','circle','leaf','petal','bubble'],
-    core:['square','soft','round','circle','leaf','petal','handset'],
+    eye:['square','soft','round','circle','leaf','petal','bubble','camera','screen'],
+    core:['square','soft','round','circle','leaf','petal','receiver','lens','handset',
+      'letterF','plane','play','note','inMark','cross','waves','pad','pin','loop'],
     gradient:['solid','linear','radial'], ecc:['L','M','Q','H'],
     logo:['none','custom','heart','star','wifi','link','bolt','globe','coffee','music','bloom','summit','sunset','type',...Object.keys(social)],
     slot:['contour','grid','off'],socialTone:['brand','ink','custom'],
@@ -82,10 +83,10 @@
     return out;
   }
   function loadProject(data, current) {
-    if (!data || !['qroom/1','qroom-style/1','qroom/2','qroom-style/2','qroom/3','qroom-style/3'].includes(data.schema) || !data.style)
+    if (!data || !/^qroom(?:-style)?\/[1-4]$/.test(data.schema) || typeof data.schema!=='string' || !data.style)
       fail('Scegli un progetto o uno stile di qroom.');
     const style = readFields(data.style,base);
-    if(!data.schema.endsWith('/3') && style.logo!=='none') {
+    if(/\/[12]$/.test(data.schema) && style.logo!=='none') {
       style.slot='off';
       if(!Object.hasOwn(data.style,'plate')) style.plate='round';
       if(!Object.hasOwn(data.style,'logoPad')) style.logoPad=10;
@@ -103,10 +104,10 @@
   function saveProject(state, styleOnly=false) {
     const {style,kind,fields,format,size} = state;
     const clean = {...style, image:style.logo==='custom'?style.image:''};
-    if (styleOnly) return {schema:'qroom-style/3',style:clean};
+    if (styleOnly) return {schema:'qroom-style/4',style:clean};
     const active = {...fields[kind]};
     if (kind==='wifi' && active.security==='nopass') active.password = '';
-    return {schema:'qroom/3',kind,fields:active,style:clean,format,size};
+    return {schema:'qroom/4',kind,fields:active,style:clean,format,size};
   }
 
   function url(raw) {
@@ -218,12 +219,32 @@
     Object.assign(s,{logo,image:'',plate:'clear',logoPad:3,slot:'contour',
       socialTone:'brand',strokeWidth:0,logoRatio:100});
   }
-  const chatEyes={eye:'bubble',core:'handset'};
-  function toggleChatEyes(s) {
-    const active=s.eye===chatEyes.eye&&s.core===chatEyes.core;
-    Object.assign(s,active?{eye:base.eye,core:base.core}:chatEyes);
+  // Le tinte più luminose del marchio vengono scurite per la trama del QR.
+  function theme(eye,core,ink,end=ink,mid,angle=45) {
+    return {corners:{eye,core},colors:{ink,end,mid:mid||base.mid,threeTone:!!mid,angle,
+      gradient:ink===end?'solid':'linear',bg:'#FFFFFF',separate:false,individual:false}};
   }
-  globalThis.Qroom = {types,presets,base,preset,blank,choices,limits,colors,formats,sizes,social,socialMark,selectSocial,chatEyes,toggleChatEyes,
+  const themes={
+    whatsapp:theme('bubble','receiver','#064D3C'),
+    instagram:theme('camera','lens','#BA4905','#5227BA','#BC0B6D',315),
+    facebook:theme('round','letterF','#0644C0','#1266C9'),
+    telegram:theme('circle','plane','#083D85','#007594'),
+    youtube:theme('screen','play','#D30617','#930624'),
+    tiktok:theme('soft','note','#00666E','#BA0948','#121220'),
+    linkedin:theme('soft','inMark','#034476','#0966B2'),
+    xtwitter:theme('square','cross','#101116'),
+    spotify:theme('circle','waves','#102621','#047537'),
+    discord:theme('round','pad','#4833B9','#4454CF'),
+    pinterest:theme('circle','pin','#B70020','#D00528'),
+    threads:theme('round','loop','#15151B','#383143')
+  };
+  function applyTheme(s,key,part='all') {
+    const {corners,colors}=themes[key];
+    if(part!=='colors') Object.assign(s,corners);
+    if(part!=='corners') Object.assign(s,colors);
+  }
+  globalThis.Qroom = {types,presets,base,preset,blank,choices,limits,colors,formats,sizes,social,socialMark,selectSocial,themes,applyTheme,
+    restoreFields:(fields)=>Object.fromEntries(Object.keys(types).map(k=>[k,readFields(fields[k]||{},types[k])])),
     content,matrix,loadProject,saveProject,contrast,matches};
 })();
 
